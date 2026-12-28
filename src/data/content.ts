@@ -213,8 +213,8 @@ const es: Copy = {
     title: 'Sobre mí',
     pets: {
       title: 'mis mascotas',
-      pet: 'Mimar',
-      invite: 'Mimar a',
+      pet: 'Acariciar',
+      invite: 'Acariciar a',
       polo: 'Polo, un perro blanco con manchas marrones y una oreja a lunares',
       leo: 'Leo, un perro marrón de hocico oscuro y sonrisa simpática',
       lana: 'Lana, una perra negra atigrada con la lengua afuera',
