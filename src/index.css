@@ -1,187 +1,74 @@
 @import "tailwindcss";
 
-@plugin "tailwindcss-animate";
-
-@theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+@theme {
+  --color-paper: #f3f0e8;
+  --color-navy: #172a43;
+  --color-orange: #ff7629;
+  --color-ink: #242522;
+  --color-sand: #d8d0c2;
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
-
-  :root,
-  .light {
-    --background: 220 14% 96%;
-    --foreground: 224 20% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 20% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 20% 12%;
-    --primary: 213 80% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 92%;
-    --secondary-foreground: 224 15% 30%;
-    --muted: 220 14% 92%;
-    --muted-foreground: 220 10% 46%;
-    --accent: 213 80% 55%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 90%;
-    --input: 220 13% 90%;
-    --ring: 213 80% 55%;
-    --radius: 1rem;
-  }
-
-  .dark {
-    --background: 0 0% 5%;
-    --foreground: 0 0% 90%;
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 90%;
-    --popover: 0 0% 10%;
-    --popover-foreground: 0 0% 90%;
-    --primary: 213 80% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 70%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 50%;
-    --accent: 213 80% 55%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 63% 50%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 16%;
-    --input: 0 0% 16%;
-    --ring: 213 80% 55%;
-    --radius: 1rem;
-  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+  [id] { scroll-margin-top: 53px; }
+  button { cursor: pointer; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 3px; }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
+@layer components {
+  .gutter { padding-inline: clamp(20px, 5vw, 72px); }
 
-  html {
-    scroll-behavior: smooth;
-  }
+  .window { border: 1.5px solid var(--color-navy); border-radius: 6px; overflow: hidden; background: var(--color-paper); }
+  .stripes { flex: 1; height: 11px; background: repeating-linear-gradient(var(--color-navy) 0 1px, transparent 1px 5px); }
 
-  body {
-    @apply bg-background text-foreground antialiased;
-    font-family: var(--font-sans);
-  }
+  .btn { display: inline-block; border-radius: 4px; font-weight: 700; transition: transform .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
+  .btn:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--color-navy); }
+  .on-navy .btn:hover { box-shadow: 5px 5px 0 var(--color-paper); }
+  .btn:active { transform: none; box-shadow: none; transition-duration: .06s; }
 
-  section[id] {
-    scroll-margin-top: 3.5rem;
-  }
+  .nav-link { background: linear-gradient(var(--color-orange), var(--color-orange)) 0 calc(100% - 8px) / 0 2.5px no-repeat; transition: background-size .35s var(--ease-soft); }
+  .nav-link:hover { background-size: 100% 2.5px; }
+  .text-link { text-decoration: underline 2px; text-underline-offset: 6px; }
+  .text-link:hover { text-decoration-color: var(--color-orange); }
 
-  ::selection {
-    background-color: hsl(213 80% 55% / 0.2);
-    color: hsl(224 20% 12%);
+  .job h3 { position: relative; transition: transform .4s var(--ease-soft); }
+  .job h3::before { content: ''; position: absolute; left: -26px; top: .32em; width: 13px; height: 13px; background: var(--color-orange); transform: scale(0) rotate(-90deg); transition: transform .4s var(--ease-soft); }
+  .job:hover h3 { transform: translateX(26px); }
+  .job:hover h3::before { transform: none; }
+
+  .shot { transition: transform .5s var(--ease-soft), box-shadow .5s var(--ease-soft); }
+  .shot img { transition: transform .9s var(--ease-soft); }
+  .project:hover .shot { transform: translate(-5px, -5px); box-shadow: 10px 10px 0 var(--color-navy); }
+  .project:hover .shot img { transform: scale(1.045); }
+
+  .dot { width: 11px; height: 11px; flex: none; border-radius: 50%; background: var(--color-orange); animation: halo 2.6s ease-out infinite; }
+  .ask { transition: opacity .35s, transform .5s cubic-bezier(.2, 1.2, .3, 1); }
+
+  /* Text drawings: colored layers of characters stacked in one cell. */
+  .ascii { display: grid; font-family: var(--font-mono); font-weight: 500; line-height: 1; font-variant-ligatures: none; user-select: none; }
+  .ascii > pre { grid-area: 1 / 1; margin: 0; font: inherit; }
+}
+
+@keyframes halo {
+  0% { box-shadow: 0 0 0 0 rgba(255, 118, 41, .55); }
+  60%, 100% { box-shadow: 0 0 0 11px rgba(255, 118, 41, 0); }
+}
+@keyframes unroll {
+  from { clip-path: inset(0 0 90% 0 round 6px); }
+  to { clip-path: inset(-24px round 6px); }
+}
+
+/* Project windows open as they scroll into view, where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shot { animation: unroll linear both; animation-timeline: view(); animation-range: entry 15% entry 85%; }
   }
 }
-
-@keyframes ticker-scroll {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-ticker {
-  animation: ticker-scroll 25s linear infinite;
-}
-
-.animate-ticker:hover {
-  animation-play-state: paused;
-}
-
-.navbar-glass {
-  background: hsl(0 0% 100% / 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-
-.dark .navbar-glass {
-  background: hsl(0 0% 5% / 0.72);
-}
-
-.card-glow {
-  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-    box-shadow 0.4s ease;
-  box-shadow:
-    0 1px 1px hsl(0 0% 0% / 0.04),
-    0 2px 4px hsl(0 0% 0% / 0.04),
-    0 4px 12px hsl(0 0% 0% / 0.06),
-    0 12px 32px hsl(0 0% 0% / 0.08);
-  will-change: transform;
-}
-
-.card-glow:hover {
-  transform: translateY(-10px) scale(1.02);
-  box-shadow:
-    0 2px 2px hsl(0 0% 0% / 0.04),
-    0 4px 8px hsl(0 0% 0% / 0.06),
-    0 12px 24px hsl(0 0% 0% / 0.08),
-    0 24px 48px hsl(0 0% 0% / 0.12),
-    0 0 0 1px hsl(0 0% 100% / 0.04) inset;
-}
-
-.dark .card-glow {
-  box-shadow:
-    0 1px 1px hsl(0 0% 0% / 0.4),
-    0 2px 4px hsl(0 0% 0% / 0.4),
-    0 8px 20px hsl(0 0% 0% / 0.5),
-    0 16px 40px hsl(0 0% 0% / 0.6);
-}
-
-.dark .card-glow:hover {
-  box-shadow:
-    0 2px 2px hsl(0 0% 0% / 0.4),
-    0 4px 8px hsl(0 0% 0% / 0.45),
-    0 16px 32px hsl(0 0% 0% / 0.55),
-    0 32px 64px hsl(0 0% 0% / 0.7),
-    0 0 0 1px hsl(0 0% 100% / 0.03) inset;
-}
-
-.text-gradient-accent {
-  background: linear-gradient(135deg, hsl(213 80% 55%) 0%, hsl(200 85% 60%) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before { transition: none !important; animation: none !important; }
 }

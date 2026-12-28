@@ -1,28 +1,30 @@
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import TechTicker from './components/TechTicker'
-import Works from './components/Works'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import { ThemeProvider } from './components/ThemeProvider'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Header } from './components/Header'
+import { Hero } from './components/Hero'
+import { MateWindow } from './components/MateWindow'
+import { About, Contact, Experience, Work } from './components/Sections'
+import { Companion } from './lib/companion'
 
-function App() {
+export default function App() {
+  const [companion] = useState(() => new Companion())
+  const mood = useSyncExternalStore(companion.subscribe, companion.getMood)
+  useEffect(() => companion.start(), [companion])
+
   return (
-    <ThemeProvider>
-      <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
-        <Navbar />
-        <main>
-          <Hero />
-          <About />
-          <TechTicker />
-          <Works />
-          <Contact />
-        </main>
-        <Footer />
+    // overflow-clip, not hidden: the header and the mate's layer are sticky.
+    <div ref={companion.ref('root')} id="home" className="relative overflow-clip bg-paper">
+      <Header />
+      <MateWindow companion={companion} mood={mood} />
+      <div ref={companion.ref('trailLayer')} aria-hidden className="pointer-events-none sticky top-0 z-40 h-0">
+        <div ref={companion.ref('trail')} className="absolute top-0 left-0 size-2.5 rounded-full border-2 border-orange opacity-0" />
       </div>
-    </ThemeProvider>
+      <main>
+        <Hero companion={companion} />
+        <Experience />
+        <Work />
+        <About />
+        <Contact companion={companion} mood={mood} />
+      </main>
+    </div>
   )
 }
-
-export default App

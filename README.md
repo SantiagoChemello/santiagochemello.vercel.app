@@ -1,17 +1,16 @@
-# 💻 [Portfolio](https://santiagochemello.vercel.app)
+# [Santiago Chemello's portfolio](https://santiagochemello.vercel.app)
 
-My personal portfolio — a clean, minimal space to showcase who I am, what I've built, and where I'm heading.
-
-## 🛠 Tech Stack
-
-React · TypeScript · Vite · Tailwind CSS · Framer Motion
-
-## 🏃 Run Locally
+One-page portfolio built with React, TypeScript, Vite and Tailwind.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173)
+## Where things are
 
+- `src/data/content.ts`: all the text, jobs, projects and links. A project shows up once it has an `image`.
+- `src/data/santi/`: the drawings of Santi at his desk (all year, Halloween and Christmas).
+- `src/lib/season.ts`: the dates for each drawing. Preview one with `?season=halloween`, `?season=christmas` or `?season=normal`.
+- `src/lib/mate.ts`: draws the 3D mate and the thermos in characters.
+- `src/lib/companion.ts`: moves the mate with the scroll, the refill, the pointer's trail and the river.
