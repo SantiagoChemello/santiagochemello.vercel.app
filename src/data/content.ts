@@ -3,11 +3,12 @@ export type Lang = 'en' | 'es'
 export const links = {
   email: 'chemello.santiago8@gmail.com',
   github: 'https://github.com/SantiagoChemello',
+  mozart: 'https://mozarth.com/es',
   linkedin: 'https://www.linkedin.com/in/santiago-chemello-2b2b86295/',
   cv: { en: '/Santiago_Chemello_Resume.pdf', es: '/CV%20Santiago%20Chemello.pdf' } satisfies Record<Lang, string>,
 }
 
-export interface Job { title: string; place?: string; when?: string; detail: string }
+export interface Job { title: string; place?: string; link?: string; when?: string; detail: string }
 
 export interface Project {
   name: string
@@ -64,7 +65,7 @@ const en = {
     intro: 'I build digital experiences and explore the intersection of software and AI.',
     work: 'See my work',
     cv: 'Read my CV',
-    status: { title: 'status', text: 'Currently at Mozart' },
+    status: { title: 'status', text: 'Currently at', place: 'Mozart' },
     hint: 'Scroll down, the mate comes with you',
   },
   scene: {
@@ -87,9 +88,9 @@ const en = {
       {
         title: 'AI Engineer',
         place: 'Mozart, Montevideo',
+        link: links.mozart,
         when: 'March 2026 to present',
-        // TODO: say what you build there, in a sentence of your own.
-        detail: 'Mozart builds AI voice agents that take over call center work, from collections to customer support.',
+        detail: 'Building the platform behind AI agents that handle collections and sales over calls and WhatsApp. Mostly platform development, with some work on the agents themselves, weekly meetings with the team and a growing role with clients.',
       },
       {
         title: 'Software Developer',
@@ -101,11 +102,17 @@ const en = {
         title: 'Computer Science',
         place: 'Universidad ORT Uruguay',
         when: '2020 to present',
-        detail: 'Third-year student. Coursework in application design, clean code, databases, network programming and agile software engineering.',
+        detail: 'Fourth and final year. Coursework in application design, clean code, databases, network programming and agile software engineering.',
       },
       {
-        title: 'Tools and languages',
-        detail: 'TypeScript, React, Ruby on Rails, Python, C#, Java, MySQL and PostgreSQL. Native Spanish, C2 English.',
+        title: 'Tools',
+        detail: 'TypeScript, React, Ruby on Rails, Python, C#, Java, MySQL and PostgreSQL. I build with AI every day, so the stack follows the problem: if a project needs something new, I pick it up along the way.',
+      },
+      {
+        title: 'Languages',
+        place: 'English C2, certified',
+        when: 'Spanish, native',
+        detail: "C2 is the highest level there is, so I'm comfortable with meetings, documentation and clients in English.",
       },
     ] as Job[],
   },
@@ -113,10 +120,11 @@ const en = {
   about: {
     title: 'About',
     text: "I'm Santiago Chemello, AI Engineer at Mozart and a Computer Science student at Universidad ORT Uruguay, with more than two years of experience building software. I care about code quality, continuous learning and working well as a team.",
+    personal: 'Away from work I enjoy video games, listening to music and playing football, like any good Uruguayan.',
   },
   contact: {
     title: "Let's work together",
-    text: 'Have a project, an idea or a question in mind? Write to me.',
+    text: "I'm always open to new opportunities. If you have a project or an idea in mind, write to me.",
     copy: 'Copy email address',
     copied: 'Copied to your clipboard',
     failed: "Couldn't copy it, sorry",
@@ -141,7 +149,7 @@ const es: Copy = {
     intro: 'Creo experiencias digitales y exploro el cruce entre el software y la IA.',
     work: 'Ver proyectos',
     cv: 'Leer mi CV',
-    status: { title: 'estado', text: 'Actualmente en Mozart' },
+    status: { title: 'estado', text: 'Actualmente en', place: 'Mozart' },
     hint: 'Bajá, que el mate va con vos',
   },
   scene: {
@@ -164,9 +172,9 @@ const es: Copy = {
       {
         title: 'AI Engineer',
         place: 'Mozart, Montevideo',
+        link: links.mozart,
         when: 'Marzo de 2026 al presente',
-        // TODO: contar qué hacés ahí, en una frase tuya.
-        detail: 'Mozart desarrolla agentes de voz con IA que se ocupan del trabajo de un call center, desde cobranzas hasta atención al cliente.',
+        detail: 'Desarrollo la plataforma detrás de agentes de IA que gestionan cobranzas y ventas por llamadas y WhatsApp. Sobre todo trabajo en la plataforma, con algo de desarrollo en los propios agentes, reuniones semanales con el equipo y cada vez más contacto con clientes.',
       },
       {
         title: 'Desarrollador de Software',
@@ -178,11 +186,17 @@ const es: Copy = {
         title: 'Licenciatura en Sistemas',
         place: 'Universidad ORT Uruguay',
         when: '2020 al presente',
-        detail: 'Cursando tercer año. Materias de diseño de aplicaciones, clean code, bases de datos, programación de redes e ingeniería de software ágil.',
+        detail: 'Cursando cuarto y último año. Materias de diseño de aplicaciones, clean code, bases de datos, programación de redes e ingeniería de software ágil.',
       },
       {
-        title: 'Herramientas e idiomas',
-        detail: 'TypeScript, React, Ruby on Rails, Python, C#, Java, MySQL y PostgreSQL. Español nativo, inglés C2.',
+        title: 'Herramientas',
+        detail: 'TypeScript, React, Ruby on Rails, Python, C#, Java, MySQL y PostgreSQL. Trabajo con IA todos los días, así que el stack lo define el problema: si un proyecto pide algo nuevo, lo aprendo en el camino.',
+      },
+      {
+        title: 'Idiomas',
+        place: 'Inglés C2, certificado',
+        when: 'Español nativo',
+        detail: 'El C2 es el nivel más alto que existe, así que puedo tener reuniones, escribir documentación y hablar con clientes en inglés sin problema.',
       },
     ],
   },
@@ -190,10 +204,11 @@ const es: Copy = {
   about: {
     title: 'Sobre mí',
     text: 'Soy Santiago Chemello, AI Engineer en Mozart y estudiante de Licenciatura en Sistemas en la Universidad ORT Uruguay, con más de dos años de experiencia desarrollando software. Me importan la calidad del código, seguir aprendiendo y trabajar bien en equipo.',
+    personal: 'Fuera del trabajo disfruto los videojuegos, escuchar música y jugar al fútbol, como cualquier uruguayo.',
   },
   contact: {
     title: 'Trabajemos juntos',
-    text: '¿Tenés un proyecto, una idea o una pregunta? Escribime.',
+    text: 'Siempre estoy abierto a nuevas oportunidades. Si tenés un proyecto o una idea en mente, escribime.',
     copy: 'Copiar el mail',
     copied: 'Copiado al portapapeles',
     failed: 'No se pudo copiar',

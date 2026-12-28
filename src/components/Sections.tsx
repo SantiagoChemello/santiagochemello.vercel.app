@@ -24,7 +24,7 @@ export function Experience() {
           <article key={job.title} className="job grid gap-x-14 gap-y-3 border-t-[1.5px] border-navy py-8.5 md:grid-cols-2">
             <div className="flex flex-col gap-2 text-[19px]">
               <h3 className="text-3xl leading-[1.1] font-extrabold tracking-[-0.02em] text-navy">{job.title}</h3>
-              {job.place && <p>{job.place}</p>}
+              {job.place && <p>{job.link ? <a href={job.link} target="_blank" rel="noopener noreferrer" className="text-link">{job.place}</a> : job.place}</p>}
               {job.when && <p className="font-semibold text-navy">{job.when}</p>}
             </div>
             <p className="max-w-[32em] text-xl leading-[1.55] text-pretty">{job.detail}</p>
@@ -64,7 +64,10 @@ export function About() {
   return (
     <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-28 min-[1001px]:flex-row`}>
       <div className="flex-1"><Heading>{t.about.title}</Heading></div>
-      <p className="max-w-[27em] flex-[1.7] text-[clamp(22px,2vw,28px)] leading-[1.42] text-pretty">{t.about.text}</p>
+      <div className="flex flex-[1.7] flex-col gap-6 text-[clamp(22px,2vw,28px)] leading-[1.42] text-pretty">
+        <p className="max-w-[27em]">{t.about.text}</p>
+        <p className="max-w-[27em]">{t.about.personal}</p>
+      </div>
     </section>
   )
 }

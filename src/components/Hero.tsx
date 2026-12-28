@@ -63,7 +63,7 @@ function Status() {
   const { t } = useCopy()
   return (
     <Window title={t.hero.status.title}>
-      <p className="flex items-center gap-3 p-4.5 text-lg leading-snug"><span aria-hidden className="dot" />{t.hero.status.text}</p>
+      <p className="flex items-center gap-3 p-4.5 text-lg leading-snug"><span aria-hidden className="dot" /><span>{t.hero.status.text} <a href={links.mozart} target="_blank" rel="noopener noreferrer" className="text-link font-semibold text-navy">{t.hero.status.place}</a></span></p>
     </Window>
   )
 }
