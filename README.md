@@ -1,8 +1,8 @@
 # Santiago Chemello's portfolio
 
-**[santiagochemello.vercel.app](https://santiagochemello.vercel.app)**
+**[santichemello.dev](https://santichemello.dev)**
 
-[![The first screen: "Hey, I'm Santi." next to a drawing of Santi at his desk, made of text characters](docs/preview.png)](https://santiagochemello.vercel.app)
+[![The first screen: "Hey, I'm Santi." next to a drawing of Santi at his desk, made of text characters](docs/preview.png)](https://santichemello.dev)
 
 A one-page portfolio in English and Spanish, with a mate that keeps you company while you read.
 
