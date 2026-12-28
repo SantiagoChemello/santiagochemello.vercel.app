@@ -51,16 +51,17 @@
   .project:hover .shot { transform: translate(-5px, -5px); box-shadow: 10px 10px 0 var(--color-navy); }
   .project:hover .shot img { transform: scale(1.045); }
 
-  .pet .head { transform-origin: 220px 260px; transition: transform .45s cubic-bezier(.2, 1.4, .3, 1); }
-  .pet button:hover .head, .pet button:focus-visible .head { transform: rotate(-9deg) scale(1.05); }
-  .pet button:active .head { transform: rotate(5deg) scale(.96); transition-duration: .1s; }
+  /* The dogs move in steps, like in an old game. */
+  .pet button:is(:hover, :focus-visible) .head { animation: hop .9s steps(1) infinite; }
+  .pet button:active .head { animation: none; transform: translateY(4%) scale(1.03, .95); }
   .pet .name, .pet .invite { grid-area: 1 / 1; transition: opacity .2s, transform .3s var(--ease-soft); }
   .pet .invite, .pet button:is(:hover, :focus-visible) .name { opacity: 0; transform: translateY(5px); }
   .pet button:is(:hover, :focus-visible) .invite { opacity: 1; transform: none; }
-  .heart { position: absolute; top: -4%; width: 24px; margin-left: -12px; pointer-events: none; animation: float 1.3s ease-out forwards; }
-  .blink { transform-origin: 220px 180px; animation: blink 5.2s infinite; }
-  .pet:nth-child(2) .blink { animation-delay: 1.7s; }
-  .pet:nth-child(3) .blink { animation-delay: 3.1s; }
+  .heart { position: absolute; top: -2%; margin-left: -10px; pointer-events: none; animation: float 1.3s steps(9) forwards; }
+  .eyes { animation: blink 5.2s steps(1) infinite; }
+  .lids { opacity: 0; animation: lids 5.2s steps(1) infinite; }
+  .pet:nth-child(2) :is(.eyes, .lids) { animation-delay: 1.7s; }
+  .pet:nth-child(3) :is(.eyes, .lids) { animation-delay: 3.1s; }
 
   .dot { width: 11px; height: 11px; flex: none; position: relative; border-radius: 50%; background: var(--color-orange); }
   .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--color-orange); animation: halo 2.6s ease-out infinite; }
@@ -93,14 +94,23 @@
   60%, 100% { opacity: 0; transform: scale(3); }
 }
 @keyframes float {
-  0% { opacity: 0; transform: translateY(26px) scale(.3); }
-  22% { opacity: 1; transform: translateY(4px) scale(1.15); }
+  0% { opacity: 0; transform: translateY(20px); }
+  20% { opacity: 1; transform: translateY(6px); }
   60% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-46px) scale(.9); }
+  100% { opacity: 0; transform: translateY(-34px); }
+}
+@keyframes hop {
+  0%, 60%, 100% { transform: none; }
+  20% { transform: translateY(-3.8%); }
+  40% { transform: translateY(-7.6%); }
 }
 @keyframes blink {
-  0%, 95%, 100% { transform: none; }
-  97.5% { transform: scaleY(.08); }
+  0%, 100% { opacity: 1; }
+  96% { opacity: 0; }
+}
+@keyframes lids {
+  0%, 100% { opacity: 0; }
+  96% { opacity: 1; }
 }
 @keyframes fall {
   0%, 45%, 100% { opacity: 0; }
