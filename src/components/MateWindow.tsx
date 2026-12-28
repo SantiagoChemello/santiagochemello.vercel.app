@@ -2,11 +2,14 @@ import type { Companion, Mood } from '../lib/companion'
 import { useCopy } from '../lib/lang'
 import { TitleBar } from './Window'
 
-/** The mate and its refill prompt. They live in a layer that sticks to the top of the window. */
+/**
+ * The mate and its refill prompt. On wide screens they live in a layer that sticks to the top of
+ * the window; on small ones the layer is part of the page, so it scrolls with it by itself.
+ */
 export function MateWindow({ companion, mood }: { companion: Companion; mood: Mood }) {
   const { t } = useCopy()
   return (
-    <div className="sticky top-0 z-10 h-0">
+    <div className="absolute inset-x-0 top-0 z-10 h-0 min-[1001px]:sticky">
       <section
         ref={companion.ref('win')}
         aria-label="mate.txt"

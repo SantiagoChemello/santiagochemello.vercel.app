@@ -220,7 +220,8 @@ export class Companion {
     const follow = (rate: number) => 1 - Math.exp(-rate * dt)
     const ease = (t: number) => (this.calm ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t))
 
-    // The mate's layer sticks to the top of the window, so it works in window coordinates.
+    // On wide screens the mate's layer sticks to the top of the window, so it works in window
+    // coordinates. On small ones the layer scrolls with the page, and so does the mate.
     const { width, height, page } = this.layout, small = width <= WIDE, gone = window.scrollY
     const art = { ...this.layout.art, y: this.layout.art.y - gone }
     const final = { ...this.layout.end, y: this.layout.end.y - gone }
@@ -264,7 +265,8 @@ export class Companion {
     const e = ease(this.out), h = ease(this.home)
     let at: Rect, framed: number
     if (small) {
-      const atEnd = final.y < height
+      // It changes places halfway down, long before either spot is in sight.
+      const atEnd = gone + height / 2 > page / 2
       at = atEnd ? final : desk
       framed = atEnd ? 1 : 0
     } else {
@@ -277,7 +279,8 @@ export class Companion {
     const docked = !small && this.out > 0.97 && this.home < 0.03
     if (docked && !this.asked && this.mood === 'quiet' && this.read > 0.4) this.setMood('ask')
 
-    const place = `${at.x.toFixed(2)} ${at.y.toFixed(2)} ${at.w.toFixed(2)}`
+    const top = small ? at.y + gone : at.y
+    const place = `${at.x.toFixed(2)} ${top.toFixed(2)} ${at.w.toFixed(2)}`
     if (place !== this.placed) {
       this.placed = place
       const w = `${at.w}px`
@@ -285,7 +288,7 @@ export class Companion {
         win.style.width = w
         win.style.height = `${BAR + (at.w - 3) * TALL}px`
       }
-      win.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`
+      win.style.transform = `translate3d(${at.x}px, ${top}px, 0)`
     }
     if (framed !== this.framed) {
       // On the desk there is no window; its frame appears once the mate is on its way.
@@ -323,17 +326,18 @@ export class Companion {
     const shadeOf = Math.round(wash * 24) / 24 // few enough colors to keep their characters painted
     const yerba = `rgb(${FRESH.map((c, i) => Math.round(c + (WASHED[i] - c) * shadeOf)).join(', ')})`
 
+    // Scrolling turns it too, where it travels with the reader.
+    const aim = this.layout && this.layout.width > WIDE ? this.read * 14 : 0
     if (!this.calm) {
       this.push *= Math.exp(-4 * dt)
       if (!this.grab) {
         this.extra += this.push
         if (!pour) this.angle -= dt * 0.45
       }
-      const aim = this.read * 14
       this.rolled = this.rolled === null ? aim : this.rolled + (aim - this.rolled) * follow(7)
     }
     const spin = (this.rolled ?? 0) + this.extra
-    const lively = pour > 0 || !!this.grab || Math.abs(this.push) > 0.002 || Math.abs(this.read * 14 - (this.rolled ?? 0)) > 0.02
+    const lively = pour > 0 || !!this.grab || Math.abs(this.push) > 0.002 || Math.abs(aim - (this.rolled ?? 0)) > 0.02
     let turn = this.angle - spin
     if (pour > 0) {
       // Bring the wet side to the front, so the water never falls on the dry pile.
