@@ -22,7 +22,7 @@ const WIDE = 1000 // below this width the mate only shows at both ends of the pa
 const DOCK = { width: 176, pouring: 340, margin: 22 }
 const POUR_MS = 4400
 const PAPER = '#F3F0E8', ORANGE = '#FF7629', WATER = '#A9D3EE'
-const FRESH = [163, 194, 94], WASHED = [214, 205, 168]
+const FRESH = [163, 194, 94], WASHED = [196, 199, 128], WET = '#8FA050'
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const mix = (a: Rect, b: Rect, t: number): Rect => ({
@@ -382,7 +382,7 @@ export class Companion {
         if (to >= 0) g.fillRect(Math.floor((from - 2) * cw), Math.floor(r * ch), Math.ceil((to - from + 5) * cw), Math.ceil(ch) + 1)
       }
     }
-    const sheets = [PAPER, ORANGE, yerba, WATER].map((color) => glyphs(ch, color))
+    const sheets = [PAPER, ORANGE, yerba, WATER, WET].map((color) => glyphs(ch, color))
     for (let k = 0, r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++, k++) if (chars[k]) sheets[layers[k]].draw(g, chars[k], c * cw, r * ch)
     }

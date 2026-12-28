@@ -1,7 +1,8 @@
 // The mate, drawn in characters. The gourd is a solid of revolution, so turning it never
 // changes its outline or its light: what each cell of text sees is worked out once per size,
-// and a frame only has to look up the pattern and the yerba at the new angle. The bombilla,
-// the thermos and the water are drawn over that, with a depth test.
+// and a frame only has to look up the pattern at the new angle. The yerba is not round: it is
+// piled up on one side, the "montañita", so the cells around the mouth look for it every frame.
+// The bombilla, the thermos and the water are drawn over that, with a depth test.
 
 type Point = [number, number]
 type Plot = (
@@ -12,7 +13,7 @@ type Plot = (
 type Ease = (from: number, to: number) => number
 
 /** Which color a cell takes. */
-export const Layer = { body: 0, accent: 1, yerba: 2, water: 3 } as const
+export const Layer = { body: 0, accent: 1, yerba: 2, water: 3, wet: 4 } as const
 export type Layer = (typeof Layer)[keyof typeof Layer]
 
 /** Size of the drawing before scaling, in CSS pixels. */
@@ -44,10 +45,21 @@ export interface MateGrid {
 }
 
 const RAMP = [...':;-=+*oxX#%@'].map((c) => c.charCodeAt(0))
-const GRAIN = [...'*+x%;o'].map((c) => c.charCodeAt(0))
+const DRY = [...'+*xo%X#%'].map((c) => c.charCodeAt(0)) // from shade to light
+const WET = [...':;~:;-'].map((c) => c.charCodeAt(0))
 const TAU = Math.PI * 2
 const TILT = { cos: Math.cos(0.4), sin: Math.sin(0.4) }
-const YERBA = 0.86 // height of the yerba, just under the rim
+const WATERLINE = 0.76 // height of the wet yerba, where the water goes
+const PEAK = 1.16 // nothing of the pile is higher than this
+
+const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
+
+/** Height of the yerba. x points where the bombilla leans; the dry pile is behind it, on -z. */
+function pile(x: number, z: number) {
+  const back = -0.95 * z - 0.3 * x + 0.03 * Math.sin(x * 11)
+  const dome = Math.max(0, 1 - ((x + 0.1) ** 2 + (z + 0.34) ** 2) / 0.36)
+  return WATERLINE + smooth((back + 0.1) / 0.34) * (0.2 + 0.19 * dome)
+}
 
 // Gourd outline: [height, radius], bottom to top. The last points are the metal rim.
 function radius(y: number): number {
@@ -78,20 +90,24 @@ function shade(nx: number, ny: number, nz: number, gain: number, solid: boolean,
 }
 
 interface View {
-  kind: Uint8Array // 0 nothing, 1 gourd, 2 yerba
+  kind: Uint8Array // 0 nothing, 1 gourd, 2 wet yerba
   depth: Float32Array
   angle: Float32Array
   reach: Float32Array // yerba: distance from the center. gourd: distance from the middle of the band
   plain: Uint8Array
   pattern: Uint8Array
+  mouth: Sight[] // the cells that may see the pile
 }
+
+/** A line of sight over the mouth: its cell, where it is on the screen, and from and to what depth. */
+interface Sight { k: number; X: number; Y: number; from: number; to: number }
 
 /** What every cell sees of the gourd: one surface, the nearest. */
 function look(rows: number, cols: number, S: number, floor: number, solid: boolean): View {
   const n = rows * cols, C = S / 0.6, { cos, sin } = TILT
   const v: View = {
     kind: new Uint8Array(n), depth: new Float32Array(n).fill(-99), angle: new Float32Array(n),
-    reach: new Float32Array(n), plain: new Uint8Array(n), pattern: new Uint8Array(n),
+    reach: new Float32Array(n), plain: new Uint8Array(n), pattern: new Uint8Array(n), mouth: [],
   }
   const rim = OUTLINE[STEPS]
   for (let row = 0; row < rows; row++) {
@@ -111,22 +127,27 @@ function look(rows: number, cols: number, S: number, floor: number, solid: boole
       while (near > stop) {
         const far = Math.max(stop, near - 0.04)
         const wall = cup ? gap(far) >= 0 : gap(far) < 0
-        const ground = cup && height(far) <= YERBA
+        const ground = cup && height(far) <= WATERLINE
         if (wall || ground) {
           let a = near, b = far
           for (let i = 0; i < 7; i++) {
             const m = (a + b) / 2
-            if ((cup ? gap(m) >= 0 : gap(m) < 0) || (cup && height(m) <= YERBA)) b = m
+            if ((cup ? gap(m) >= 0 : gap(m) < 0) || (cup && height(m) <= WATERLINE)) b = m
             else a = m
           }
           hit = b
-          yerba = cup && height(b) <= YERBA && gap(b) < 0
+          yerba = cup && height(b) <= WATERLINE && gap(b) < 0
           break
         }
         near = far
       }
+      const k = row * cols + col
+      // From outside the mouth, only what rises over the rim can be seen.
+      const from = (PEAK - Y * cos) / sin, to = Math.max(Number.isNaN(hit) ? -9 : hit, cup ? (WATERLINE - Y * cos) / sin : top)
+      const nearest = Math.max(to, Math.min(from, (Y * sin) / cos))
+      if (from > to && across(nearest) < 0.72) v.mouth.push({ k, X, Y, from, to })
       if (Number.isNaN(hit)) continue
-      const k = row * cols + col, y = height(hit), z = hit * cos - Y * sin
+      const y = height(hit), z = hit * cos - Y * sin
       v.depth[k] = hit
       v.angle[k] = Math.atan2(z, X)
       if (yerba) {
@@ -155,6 +176,43 @@ function onPattern(reach: number, angle: number) {
   if (reach >= 0.76) return false
   const u = (angle / TAU) * 6, du = Math.abs(u - Math.floor(u) - 0.5) * 2
   return Math.floor(du * 4) / 4 + Math.floor((reach / 0.8) * 4) / 4 < 0.55
+}
+
+/** The same speck of yerba is always the same number, 0 to 1. */
+const grain = (x: number, z: number) => Math.abs(Math.sin(Math.floor(x * 14) * 12.99 + Math.floor(z * 14) * 78.23) * 43758.5) % 1
+
+function drawPile(view: View, turn: number, chars: Uint8Array, layers: Uint8Array, depth: Float32Array) {
+  const { cos, sin } = TILT, ct = Math.cos(turn), st = Math.sin(turn)
+  for (const { k, X, Y, from, to } of view.mouth) {
+    let x = 0, z = 0
+    const under = (Z: number) => {
+      const y = Y * cos + Z * sin, deep = Z * cos - Y * sin
+      if (Math.hypot(X, deep) > Math.min(0.72, outline(y))) return false
+      x = X * ct - deep * st
+      z = X * st + deep * ct
+      return y < pile(x, z)
+    }
+    for (let near = from; near > to; near -= 0.05) {
+      if (!under(near - 0.05)) continue
+      let a = near, b = near - 0.05
+      for (let i = 0; i < 5; i++) {
+        const m = (a + b) / 2
+        if (under(m)) b = m
+        else a = m
+      }
+      if (b < to || !under(b)) break
+      const h = pile(x, z), up = smooth((h - WATERLINE) / 0.1)
+      if (up < 0.5) break // still wet down here
+      // Lit from the upper left, like the gourd.
+      const sx = (pile(x + 0.03, z) - h) / 0.03, sz = (pile(x, z + 0.03) - h) / 0.03, q = 1 / Math.hypot(sx, sz, 1)
+      const nx = -(sx * ct + sz * st) * q, nz = -(sz * ct - sx * st) * q
+      const light = 0.6 * q + 0.35 * nz - 0.6 * nx + 0.02 + (grain(x, z) - 0.5) * 0.5
+      chars[k] = DRY[Math.max(0, Math.min(DRY.length - 1, Math.floor(light * DRY.length)))]
+      layers[k] = Layer.yerba
+      depth[k] = b
+      break
+    }
+  }
 }
 
 function drawThermos(plot: Plot, ease: Ease, pour: number, S: number) {
@@ -234,12 +292,12 @@ export function renderMate({ rows, turn, pour, solid }: MateFrame): MateGrid {
       chars[k] = accent ? view.pattern[k] : view.plain[k]
       layers[k] = accent ? Layer.accent : Layer.body
     } else if (view.kind[k] === 2) {
-      const a = view.angle[k] + turn, x = Math.cos(a) * view.reach[k], z = Math.sin(a) * view.reach[k]
-      const h = Math.abs(Math.sin(Math.floor(x * 14) * 12.99 + Math.floor(z * 14) * 78.23) * 43758.5)
-      chars[k] = GRAIN[Math.floor((h % 1) * GRAIN.length)]
-      layers[k] = Layer.yerba
+      const a = view.angle[k] + turn
+      chars[k] = WET[Math.floor(grain(Math.cos(a) * view.reach[k], Math.sin(a) * view.reach[k]) * WET.length)]
+      layers[k] = Layer.wet
     }
   }
+  drawPile(view, turn, chars, layers, depth)
 
   // Everything else: the nearest point wins, and of one surface, the point nearest the cell's center.
   const plot: Plot = (X, Y, Z, NX, NY, NZ, lay, fixed, gain) => {
