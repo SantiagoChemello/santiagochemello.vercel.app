@@ -1,3 +1,4 @@
+import { fit, glyphs, glyphsReady } from './glyphs'
 import { MATE_BOX, MATE_FLOOR, MATE_UNIT, renderMate } from './mate'
 import { drawRambla } from './rambla'
 import { SCENE } from './scene'
@@ -6,17 +7,21 @@ import { SCENE } from './scene'
 export type Mood = 'quiet' | 'ask' | 'pouring' | 'fresh'
 
 type Part =
-  | 'root' | 'layer' | 'win' | 'bar' | 'inner' | 'tap' | 'ask'
-  | 'scene' | 'hint' | 'end' | 'status' | 'sea' | 'trailLayer' | 'trail'
-  | 'back' | 'body' | 'accent' | 'yerba' | 'water'
+  | 'root' | 'win' | 'bar' | 'inner' | 'tap' | 'ask'
+  | 'scene' | 'hint' | 'end' | 'status' | 'sea' | 'river' | 'trail'
+  | 'mate'
 
 interface Rect { x: number; y: number; w: number; h: number }
+
+/** Where things are on the page. Measured when the layout changes, never while drawing. */
+interface Layout { width: number; height: number; page: number; art: Rect; end: Rect; sea: Rect; ask: { w: number; h: number } }
 
 const BAR = 44 // title bar and borders of the mate's window
 const TALL = MATE_BOX.height / MATE_BOX.width
 const WIDE = 1000 // below this width the mate only shows at both ends of the page
 const DOCK = { width: 176, pouring: 340, margin: 22 }
 const POUR_MS = 4400
+const PAPER = '#F3F0E8', ORANGE = '#FF7629', WATER = '#A9D3EE'
 const FRESH = [163, 194, 94], WASHED = [214, 205, 168]
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
@@ -40,7 +45,8 @@ export class Companion {
   private fine = false // there is a mouse
   private raf = 0
   private last = 0
-  private frame = 0
+  private pace = 16 // how long frames are taking, in milliseconds
+  private turnNumber = 0
   private hush = 0
 
   private out: number | null = null // 0 on the desk, 1 in the corner
@@ -48,6 +54,10 @@ export class Companion {
   private framed = -1
   private rows = 0
   private drawn = ''
+  private canvasWidth = 0
+  private lastWidth = 0
+  private placed = ''
+  private layout: Layout | null = null
 
   private angle = 0.5
   private rolled: number | null = null
@@ -66,10 +76,10 @@ export class Companion {
 
   private mouse: { x: number; y: number } | null = null
   private over = false
-  private trail: { x: number; y: number; s: number } | null = null
+  private trail: { x: number; y: number } | null = null
   private lean = { x: 0, y: 0 }
   private seaAt = 0
-  private seaSize = ''
+  private seaKey = ''
 
   /** A stable ref callback for one of the parts. */
   ref = (part: Part) => {
@@ -109,6 +119,15 @@ export class Companion {
     motion.addEventListener('change', onMotion)
     window.addEventListener('pointermove', onMove, { passive: true })
     document.documentElement.addEventListener('mouseleave', onLeave)
+    const measure = () => { this.measure() }
+    const watch = new ResizeObserver(measure)
+    for (const part of ['root', 'scene', 'end', 'ask', 'sea'] as const) {
+      const el = this.el[part]
+      if (el) watch.observe(el)
+    }
+    window.addEventListener('resize', measure)
+    measure()
+    glyphsReady.then(() => { this.drawn = this.seaKey = '' })
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop)
       this.tick(now)
@@ -117,6 +136,8 @@ export class Companion {
     return () => {
       cancelAnimationFrame(this.raf)
       clearTimeout(this.hush)
+      watch.disconnect()
+      window.removeEventListener('resize', measure)
       motion.removeEventListener('change', onMotion)
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('mouseleave', onLeave)
@@ -140,13 +161,15 @@ export class Companion {
   /** A drag turns the mate; in the corner, a click without dragging pours. */
   hold = (e: React.PointerEvent) => {
     this.grab = { x: e.clientX, far: 0 }
-    e.currentTarget.setPointerCapture(e.pointerId)
   }
   drag = (e: React.PointerEvent) => {
     if (!this.grab) return
+    if (!e.buttons) { this.grab = null; return }
     const d = e.clientX - this.grab.x
     this.grab.x = e.clientX
     this.grab.far += Math.abs(d)
+    // Only once it's a drag: capturing sends the click to the window instead of the button.
+    if (this.grab.far > 5) e.currentTarget.setPointerCapture(e.pointerId)
     this.extra += d * 0.012
     this.push = d * 0.004
   }
@@ -172,22 +195,33 @@ export class Companion {
 
   // --- One frame ---------------------------------------------------------------
 
-  private tick(now: number) {
-    const { root, layer, win, bar, inner, scene, end, tap, ask } = this.el
-    if (!root || !layer || !win || !bar || !inner || !scene || !end || !tap || !ask) return
-    const dt = Math.min(0.05, (now - (this.last || now)) / 1000)
-    this.last = now
-    const follow = (rate: number) => 1 - Math.exp(-rate * dt)
-    const ease = (t: number) => (this.calm ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t))
-
-    // The layer sticks to the top of the window, so everything is measured from it.
-    const origin = layer.getBoundingClientRect()
-    const box = (el: HTMLElement): Rect => {
+  private measure() {
+    const { root, scene, end, sea, ask } = this.el
+    if (!root || !scene || !end || !sea || !ask) return
+    const origin = root.getBoundingClientRect()
+    const place = (el: HTMLElement): Rect => {
       const r = el.getBoundingClientRect()
       return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height }
     }
-    const width = layer.offsetWidth, height = window.innerHeight, small = width <= WIDE
-    const page = box(root), art = box(scene), final = box(end)
+    this.layout = {
+      width: root.offsetWidth, height: window.innerHeight, page: root.offsetHeight,
+      art: place(scene), end: place(end), sea: place(sea), ask: { w: ask.offsetWidth, h: ask.offsetHeight },
+    }
+  }
+
+  private tick(now: number) {
+    const { win, bar, inner, tap, ask } = this.el
+    if (!this.layout || !win || !bar || !inner || !tap || !ask) return
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000)
+    this.last = now
+    if (dt > 0) this.pace += (dt * 1000 - this.pace) * 0.05
+    const follow = (rate: number) => 1 - Math.exp(-rate * dt)
+    const ease = (t: number) => (this.calm ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t))
+
+    // The mate's layer sticks to the top of the window, so it works in window coordinates.
+    const { width, height, page } = this.layout, small = width <= WIDE, gone = window.scrollY
+    const art = { ...this.layout.art, y: this.layout.art.y - gone }
+    const final = { ...this.layout.end, y: this.layout.end.y - gone }
 
     let pour = 0
     if (this.pourStart !== null) {
@@ -211,12 +245,14 @@ export class Companion {
       y: height - (BAR + dockWidth * TALL) - DOCK.margin,
     }
 
-    const gone = -page.y
-    this.read = clamp(gone / Math.max(1, page.h - height))
+    this.read = clamp(gone / Math.max(1, page - height))
     if (this.el.hint) {
       const left = 1 - clamp(gone / 180)
-      this.el.hint.style.opacity = `${left}`
-      this.el.hint.style.visibility = left ? 'visible' : 'hidden'
+      const shown = `${Math.round(left * 50) / 50}`
+      if (this.el.hint.style.opacity !== shown) {
+        this.el.hint.style.opacity = shown
+        this.el.hint.style.visibility = left ? 'visible' : 'hidden'
+      }
     }
     const outAim = clamp((gone - 60) / (desk.h * 0.8)), homeAim = clamp((height - 80 - final.y) / (final.h * 0.8))
     const f = this.calm ? 1 : follow(11)
@@ -239,11 +275,16 @@ export class Companion {
     const docked = !small && this.out > 0.97 && this.home < 0.03
     if (docked && !this.asked && this.mood === 'quiet' && this.read > 0.4) this.setMood('ask')
 
-    const scale = (at.w - 3) / MATE_BOX.width
-    win.style.width = `${at.w}px`
-    win.style.height = `${BAR + (at.w - 3) * TALL}px`
-    win.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`
-    inner.style.transform = `scale(${scale})`
+    const place = `${at.x.toFixed(2)} ${at.y.toFixed(2)} ${at.w.toFixed(2)}`
+    if (place !== this.placed) {
+      this.placed = place
+      const w = `${at.w}px`
+      if (win.style.width !== w) {
+        win.style.width = w
+        win.style.height = `${BAR + (at.w - 3) * TALL}px`
+      }
+      win.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`
+    }
     if (framed !== this.framed) {
       // On the desk there is no window; its frame appears once the mate is on its way.
       this.framed = framed
@@ -252,34 +293,34 @@ export class Companion {
       win.style.outlineColor = `rgba(23, 42, 67, ${framed})`
       bar.style.opacity = `${framed}`
     }
-    tap.style.display = docked && !pour ? 'block' : 'none'
+    const tapping = docked && !pour ? 'block' : 'none'
+    if (tap.style.display !== tapping) tap.style.display = tapping
 
     const show = docked && (this.mood === 'ask' || this.mood === 'fresh')
-    if (docked) {
-      ask.style.left = `${width - DOCK.margin - ask.offsetWidth}px`
-      ask.style.top = `${at.y - ask.offsetHeight - 12}px`
+    if (show) {
+      ask.style.left = `${width - DOCK.margin - this.layout.ask.w}px`
+      ask.style.top = `${at.y - this.layout.ask.h - 12}px`
     }
-    ask.style.visibility = show ? 'visible' : 'hidden'
-    ask.style.opacity = show ? '1' : '0'
-    ask.style.transform = show ? 'none' : 'translateY(14px) scale(.96)'
+    if (ask.classList.contains('shown') !== show) ask.classList.toggle('shown', show)
 
-    this.drawMate(dt, follow, pour, framed, at.w)
+    const tall = BAR + at.w * TALL, visible = at.y < height && at.y + tall > 0
+    this.drawMate(dt, follow, pour, framed, at.w, visible)
     this.movePointer(follow)
-    this.drawSea(now, final, height)
+    this.drawSea(now, final, gone, height)
   }
 
-  private drawMate(dt: number, follow: (rate: number) => number, pour: number, framed: number, width: number) {
-    const { inner, back, body, accent, yerba, water } = this.el
-    if (!inner || !back || !body || !accent || !yerba || !water) return
+  private drawMate(dt: number, follow: (rate: number) => number, pour: number, framed: number, width: number, visible: boolean) {
+    const canvas = this.el.mate
+    if (!(canvas instanceof HTMLCanvasElement)) return
 
     // Reading washes the yerba out, the way a mate does; water brings it back.
     const goal = clamp((this.read - this.since) / Math.max(0.12, 1 - this.since))
     if (pour > 0) this.wash = this.pourWash * (1 - clamp((pour - 0.36) / 0.34))
     else this.wash = this.wash === null ? goal : this.wash + (goal - this.wash) * follow(4)
     const wash = this.wash
-    const color = `rgb(${FRESH.map((c, i) => Math.round(c + (WASHED[i] - c) * wash)).join(', ')})`
+    const shadeOf = Math.round(wash * 24) / 24 // few enough colors to keep their characters painted
+    const yerba = `rgb(${FRESH.map((c, i) => Math.round(c + (WASHED[i] - c) * shadeOf)).join(', ')})`
 
-    let turn = 0
     if (!this.calm) {
       this.push *= Math.exp(-4 * dt)
       if (!this.grab) {
@@ -290,7 +331,7 @@ export class Companion {
       this.rolled = this.rolled === null ? aim : this.rolled + (aim - this.rolled) * follow(7)
     }
     const spin = (this.rolled ?? 0) + this.extra
-    turn = this.angle - spin
+    let turn = this.angle - spin
     if (pour > 0) {
       // Bring the straw round to the right, clear of the water, and carry on from there.
       this.pourTurn ??= { from: turn, to: Math.round(turn / (Math.PI * 2)) * Math.PI * 2 }
@@ -302,62 +343,86 @@ export class Companion {
       this.pourTurn = null
     }
 
-    // Keep the characters about the same size however large the mate is.
-    const solid = framed < 1
-    const want = Math.max(39, Math.min(72, ((width - 3) * TALL) / (solid ? 3.5 : 4.7)))
-    if (!this.rows || Math.abs(want - this.rows) > 2.2) this.rows = Math.round(want / 3) * 3
-    yerba.style.color = color
-    if (this.rows > 59 && this.frame++ % 2) return
-    const key = `${this.rows} ${turn.toFixed(4)} ${solid}`
-    if (!pour && key === this.drawn) return
-    this.drawn = pour ? '' : key
+    if (!visible) return
 
-    const text = renderMate({ rows: this.rows, turn, pour, solid })
-    inner.style.fontSize = `${text.fontSize}px`
-    if (back.textContent !== text.back) back.textContent = text.back
-    body.textContent = text.body
-    accent.textContent = text.accent
-    yerba.textContent = text.yerba
-    water.textContent = text.water
+    // Keep the characters about the same size however large the mate is.
+    const solid = framed < 1, shown = width - 3
+    const want = Math.max(39, Math.min(72, (shown * TALL) / (solid ? 3.5 : 4.7)))
+    if (!this.rows || Math.abs(want - this.rows) > 2.2) this.rows = Math.round(want / 3) * 3
+    // While it travels the canvas is stretched a little; it gets its exact size once it settles.
+    const still = Math.abs(shown - this.lastWidth) < 0.05, stretch = shown / (this.canvasWidth || 1)
+    this.lastWidth = shown
+    if (still || stretch > 1.12 || stretch < 0.89) {
+      if (this.canvasWidth !== shown && fit(canvas, shown, shown * TALL)) this.drawn = ''
+      this.canvasWidth = shown
+    }
+    // A device that can't keep up draws the mate every other frame, and scrolling stays light.
+    if (this.pace > 21 && this.turnNumber++ % 2 && this.drawn !== '') return
+    const key = `${this.rows} ${turn.toFixed(3)} ${solid} ${yerba}`
+    if (!pour && key === this.drawn) return
+    this.drawn = pour ? 'pouring' : key
+
+    const g = canvas.getContext('2d')
+    if (!g) return
+    const { rows, cols, chars, layers } = renderMate({ rows: this.rows, turn, pour, solid })
+    const cw = canvas.width / cols, ch = canvas.height / rows
+    g.clearRect(0, 0, canvas.width, canvas.height)
+    if (solid) {
+      // On the desk, a dark backing keeps the drawing behind from showing through.
+      g.fillStyle = '#172A43'
+      for (let r = 0; r < rows; r++) {
+        let from = cols, to = -1
+        for (let c = 0; c < cols; c++) {
+          const k = r * cols + c
+          if (chars[k] || (r > 0 && chars[k - cols]) || (r < rows - 1 && chars[k + cols])) {
+            if (c < from) from = c
+            to = c
+          }
+        }
+        if (to >= 0) g.fillRect(Math.floor((from - 2) * cw), Math.floor(r * ch), Math.ceil((to - from + 5) * cw), Math.ceil(ch) + 1)
+      }
+    }
+    const sheets = [PAPER, ORANGE, yerba, WATER].map((color) => glyphs(ch, color))
+    for (let k = 0, r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++, k++) if (chars[k]) sheets[layers[k]].draw(g, chars[k], c * cw, r * ch)
+    }
   }
 
   private movePointer(follow: (rate: number) => number) {
-    const { trail, trailLayer, status } = this.el
-    if (!trail || !trailLayer) return
-    if (!this.mouse || this.calm || !this.fine) {
-      trail.style.opacity = '0'
+    const { trail, status } = this.el
+    if (!trail || !this.layout || !this.fine) return
+    if (!this.mouse || this.calm) {
+      if (this.trail) trail.dataset.state = 'off'
       this.trail = null
       return
     }
-    const r = trailLayer.getBoundingClientRect()
-    const x = this.mouse.x - r.left, y = this.mouse.y - r.top
+    const { x, y } = this.mouse, { width } = this.layout
     // A dot off the arrow's tail; a ring around the tip on anything clickable.
-    const aim = { x: x + (this.over ? 0 : 16), y: y + (this.over ? 0 : 20), s: this.over ? 42 : 10 }
-    const t = (this.trail ??= { ...aim, s: 4 }), f = follow(13)
-    t.x += (aim.x - t.x) * f
-    t.y += (aim.y - t.y) * f
-    t.s += (aim.s - t.s) * f
-    trail.style.transform = `translate3d(${t.x - t.s / 2}px, ${t.y - t.s / 2}px, 0)`
-    trail.style.width = trail.style.height = `${t.s}px`
-    trail.style.backgroundColor = `rgba(255, 118, 41, ${Math.max(0, 1 - (t.s - 10) / 14)})`
-    trail.style.opacity = '0.95'
+    const aim = { x: x + (this.over ? 0 : 16), y: y + (this.over ? 0 : 20) }
+    const fresh = !this.trail, t = (this.trail ??= aim), f = follow(13)
+    const state = this.over ? 'ring' : 'dot'
+    if (trail.dataset.state !== state) trail.dataset.state = state
+    if (fresh || Math.abs(aim.x - t.x) + Math.abs(aim.y - t.y) > 0.05) {
+      t.x += (aim.x - t.x) * f
+      t.y += (aim.y - t.y) * f
+      trail.style.transform = `translate3d(${t.x.toFixed(2)}px, ${t.y.toFixed(2)}px, 0)`
+    }
 
-    if (!status) return
-    if (trailLayer.offsetWidth <= WIDE) { status.style.transform = ''; return }
-    const g = follow(5)
-    this.lean.x += ((x / trailLayer.offsetWidth - 0.5) * -22 - this.lean.x) * g
-    this.lean.y += ((Math.min(y, 800) / 800 - 0.5) * -14 - this.lean.y) * g
-    status.style.transform = `translate3d(${this.lean.x}px, ${this.lean.y}px, 0)`
+    if (!status || width <= WIDE || window.scrollY > this.layout.height) return
+    const g = follow(5), dx = (x / width - 0.5) * -22 - this.lean.x, dy = (Math.min(y, 800) / 800 - 0.5) * -14 - this.lean.y
+    if (Math.abs(dx) + Math.abs(dy) < 0.05) return
+    this.lean.x += dx * g
+    this.lean.y += dy * g
+    status.style.transform = `translate3d(${this.lean.x.toFixed(2)}px, ${this.lean.y.toFixed(2)}px, 0)`
   }
 
-  private drawSea(now: number, mate: Rect, height: number) {
-    const sea = this.el.sea
-    if (!(sea instanceof HTMLCanvasElement) || !sea.offsetWidth || mate.y > height + 200) return
-    const size = `${sea.offsetWidth} ${sea.offsetHeight} ${document.fonts.status}`
-    if (size === this.seaSize && (this.calm || now - this.seaAt < 66)) return
+  private drawSea(now: number, mate: Rect, gone: number, height: number) {
+    const canvas = this.el.river, sea = this.layout?.sea
+    if (!(canvas instanceof HTMLCanvasElement) || !sea?.w || sea.y - gone > height) return
+    const key = `${sea.w} ${sea.h}`
+    if (key === this.seaKey && (this.calm || now - this.seaAt < (this.pace > 21 ? 200 : 90))) return
     this.seaAt = now
-    this.seaSize = size
-    const top = sea.getBoundingClientRect().top - (this.el.layer?.getBoundingClientRect().top ?? 0)
-    drawRambla(sea, { x: mate.x, bottom: mate.y + mate.h - top }, this.calm ? 0 : now / 1000)
+    this.seaKey = key
+    drawRambla(canvas, sea.w, sea.h, { x: mate.x, bottom: mate.y + mate.h - (sea.y - gone) }, this.calm ? 0 : now / 1000)
   }
 }

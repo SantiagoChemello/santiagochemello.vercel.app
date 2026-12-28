@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { startDrift, STREAMS } from '../lib/drift'
+import { fit, glyphs, glyphsReady } from '../lib/glyphs'
 import { SCENE } from '../lib/scene'
 import { useCopy } from '../lib/lang'
 import { currentSeason, type Season } from '../lib/season'
@@ -12,13 +13,12 @@ const DRAWINGS: Record<Season, () => Promise<{ default: Drawing }>> = {
   christmas: () => import('../data/santi/christmas.json'),
 }
 
-/** Each layer is one color. PARTS says which layer each part of the drawing belongs to. */
+/** PARTS says which of these colors each part of the drawing takes. */
 const INK = {
   hoodie: '#D8D0C2', skin: '#F2C9A1', hair: '#96705A', orange: '#FF7629', paper: '#F3F0E8',
   green: '#6FA35B', red: '#E24B3E', violet: '#9682CD', moon: '#CFC4A6', gold: '#FFD98A',
 }
 type Ink = keyof typeof INK
-const INKS = Object.keys(INK) as Ink[]
 const PARTS: Record<string, Ink> = {
   h: 'hoodie', d: 'hoodie', s: 'skin', e: 'skin', f: 'skin', k: 'hair', p: 'orange',
   l: 'paper', t: 'paper', b: 'paper', w: 'paper', g: 'green', r: 'red', v: 'violet', m: 'moon', y: 'gold',
@@ -26,47 +26,62 @@ const PARTS: Record<string, Ink> = {
 }
 const MOVING = /[ef123y]/ // eyes, hands, tree lights, and whatever glows
 
-function animateDrawing(layers: Record<Ink, HTMLPreElement>, { art, parts }: Drawing, season: Season) {
-  let tap = 0, shut = false, beat = 1
-  const still: Record<string, string>[] = []
-  const row = (r: number) => {
-    const out = Object.fromEntries(INKS.map((i) => [i, '']))
-    for (let c = 0; c < art[r].length; c++) {
-      const part = parts[r][c]
-      let ch = art[r][c]
-      if (part === 'e') ch = shut ? '-' : ' '
-      else if (part === 'f') { if (ch !== ' ' && tap) ch = '*oxX#%'[(art[r].charCodeAt(c) + (c >> 1) + r + tap) % 6] }
-      else if (part === '1' || part === '2' || part === '3') ch = (beat + Number(part)) % 3 ? '@' : '+'
-      else if (part === 'y') ch = season === 'halloween' ? '@%#%@@'[(beat * 5 + (r >> 1)) % 6] : (beat + r + c) % 4 ? '@' : '*'
-      for (const ink of INKS) out[ink] += PARTS[part] === ink ? ch : ' '
-    }
-    return out
+/** Paints the drawing. What never moves is painted once; after that only the moving cells are. */
+class Painter {
+  private tap = 0
+  private shut = false
+  private beat = 1
+  private moving: [row: number, col: number][] = []
+  private canvas: HTMLCanvasElement
+  private drawing: Drawing
+  private season: Season
+
+  constructor(canvas: HTMLCanvasElement, drawing: Drawing, season: Season) {
+    this.canvas = canvas
+    this.drawing = drawing
+    this.season = season
+    drawing.parts.forEach((line, r) => [...line].forEach((part, c) => { if (MOVING.test(part)) this.moving.push([r, c]) }))
   }
-  const draw = () => {
-    const rows = art.map((_, r) => (MOVING.test(parts[r]) ? row(r) : (still[r] ??= row(r))))
-    for (const ink of INKS) {
-      const text = rows.map((o) => o[ink]).join('\n')
-      if (layers[ink].textContent !== text) layers[ink].textContent = text
-    }
+
+  private cell(g: CanvasRenderingContext2D, r: number, c: number) {
+    const { art, parts } = this.drawing, part = parts[r][c], ink = PARTS[part]
+    let ch = art[r][c]
+    if (part === 'e') ch = this.shut ? '-' : ' '
+    else if (part === 'f') { if (ch !== ' ' && this.tap) ch = '*oxX#%'[(art[r].charCodeAt(c) + (c >> 1) + r + this.tap) % 6] }
+    else if (part === '1' || part === '2' || part === '3') ch = (this.beat + Number(part)) % 3 ? '@' : '+'
+    else if (part === 'y') ch = this.season === 'halloween' ? '@%#%@@'[(this.beat * 5 + (r >> 1)) % 6] : (this.beat + r + c) % 4 ? '@' : '*'
+    if (ch === ' ' || !ink) return
+    const w = this.canvas.width / SCENE.cols, h = this.canvas.height / SCENE.rows
+    glyphs(h, INK[ink]).draw(g, ch.charCodeAt(0), c * w, r * h)
   }
-  draw()
-  return {
-    start() {
-      let n = 0
-      const timer = setInterval(() => {
-        n++
-        // Types in bursts, blinks now and then.
-        tap = n % 46 < 30 ? 1 + (n % 7) : 0
-        shut = n % 38 === 0 || n % 38 === 1
-        beat = Math.floor(n / (season === 'halloween' ? 2 : 6))
-        draw()
-      }, 110)
-      return () => {
-        clearInterval(timer)
-        tap = 0; shut = false; beat = 1
-        draw()
-      }
-    },
+
+  paint() {
+    const g = this.canvas.getContext('2d')
+    if (!g) return
+    g.clearRect(0, 0, this.canvas.width, this.canvas.height)
+    for (let r = 0; r < SCENE.rows; r++) for (let c = 0; c < SCENE.cols; c++) this.cell(g, r, c)
+  }
+
+  private repaint() {
+    const g = this.canvas.getContext('2d')
+    if (!g) return
+    const w = this.canvas.width / SCENE.cols, h = this.canvas.height / SCENE.rows
+    for (const [r, c] of this.moving) g.clearRect(Math.round(c * w), Math.round(r * h), Math.round((c + 1) * w) - Math.round(c * w), Math.round((r + 1) * h) - Math.round(r * h))
+    for (const [r, c] of this.moving) this.cell(g, r, c)
+  }
+
+  start() {
+    let n = 0
+    const timer = setInterval(() => {
+      n++
+      const before = `${this.tap} ${this.shut} ${this.beat}`
+      // Types in bursts, blinks now and then.
+      this.tap = n % 46 < 30 ? 1 + (n % 7) : 0
+      this.shut = n % 38 === 0 || n % 38 === 1
+      this.beat = Math.floor(n / (this.season === 'halloween' ? 2 : 6))
+      if (before !== `${this.tap} ${this.shut} ${this.beat}`) this.repaint()
+    }, 110)
+    return () => clearInterval(timer)
   }
 }
 
@@ -77,31 +92,43 @@ export function SantiScene() {
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const el = box.current
-    if (!el) return
-    let cancelled = false
+    const el = box.current, canvas = el?.querySelector('canvas')
+    if (!el || !canvas) return
+    let cancelled = false, visible = false
+    let painter: Painter | null = null
     let stops: (() => void)[] = []
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let drawing: ReturnType<typeof animateDrawing> | null = null
-    const run = () => {
-      stops.forEach((stop) => stop())
+    const stop = () => {
+      stops.forEach((s) => s())
       stops = []
-      if (motion.matches || !drawing) return
-      stops = [drawing.start(), startDrift([...el.querySelectorAll<HTMLElement>('[data-symbol]')], STREAMS[season])]
     }
+    // Everything rests while the drawing is out of sight.
+    const run = () => {
+      stop()
+      if (motion.matches || !painter || !visible) return
+      stops = [painter.start(), startDrift([...el.querySelectorAll<HTMLElement>('[data-symbol]')], STREAMS[season])]
+    }
+    const resize = new ResizeObserver(() => { if (fit(canvas, el.clientWidth, el.clientHeight)) painter?.paint() })
+    const sight = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      run()
+    })
+    resize.observe(el)
+    sight.observe(el)
     motion.addEventListener('change', run)
-    DRAWINGS[season]().then(({ default: data }) => {
+    Promise.all([DRAWINGS[season](), glyphsReady]).then(([{ default: drawing }]) => {
       if (cancelled) return
-      const layers = Object.fromEntries(
-        INKS.map((ink) => [ink, el.querySelector(`[data-ink="${ink}"]`)]),
-      ) as Record<Ink, HTMLPreElement>
-      drawing = animateDrawing(layers, data, season)
+      fit(canvas, el.clientWidth, el.clientHeight)
+      painter = new Painter(canvas, drawing, season)
+      painter.paint()
       run()
     })
     return () => {
       cancelled = true
+      resize.disconnect()
+      sight.disconnect()
       motion.removeEventListener('change', run)
-      stops.forEach((stop) => stop())
+      stop()
     }
   }, [season])
 
@@ -114,13 +141,13 @@ export function SantiScene() {
         className="ascii relative overflow-hidden"
         style={{ fontSize: `${100 / (SCENE.cols * 0.6)}cqw`, height: `${SCENE.rows}em` }}
       >
-        {INKS.map((ink) => <pre key={ink} data-ink={ink} aria-hidden style={{ color: INK[ink] }} />)}
+        <canvas aria-hidden className="absolute inset-0 size-full" />
         {STREAMS[season].map((_, i) => (
           <span
             key={i}
             data-symbol
             aria-hidden
-            className="pointer-events-none absolute top-0 left-0 whitespace-pre opacity-0 [text-shadow:0_0_4px_#172A43,0_0_4px_#172A43,0_0_4px_#172A43]"
+            className="pointer-events-none absolute top-0 left-0 whitespace-pre opacity-0 will-change-transform [text-shadow:0_0_4px_#172A43,0_0_4px_#172A43,0_0_4px_#172A43]"
           />
         ))}
       </div>

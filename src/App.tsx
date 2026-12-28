@@ -28,8 +28,8 @@ export default function App() {
       <div ref={companion.ref('root')} id="home" className="relative overflow-clip bg-paper">
         <LangSwitch lang={lang} onChange={choose} />
         <MateWindow companion={companion} mood={mood} />
-        <div ref={companion.ref('trailLayer')} aria-hidden className="pointer-events-none sticky top-0 z-40 h-0">
-          <div ref={companion.ref('trail')} className="absolute top-0 left-0 size-2.5 rounded-full border-2 border-orange opacity-0" />
+        <div aria-hidden className="pointer-events-none sticky top-0 z-40 h-0">
+          <div ref={companion.ref('trail')} className="trail" data-state="off" />
         </div>
         <main>
           <Hero companion={companion} />

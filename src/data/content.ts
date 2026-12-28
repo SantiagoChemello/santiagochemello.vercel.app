@@ -90,7 +90,7 @@ const en = {
         place: 'Mozart, Montevideo',
         link: links.mozart,
         when: 'March 2026 to present',
-        detail: 'Building the platform behind AI agents that handle collections and sales over calls and WhatsApp. Mostly platform development, with some work on the agents themselves, weekly meetings with the team and a growing role with clients.',
+        detail: "Building the platform behind AI agents that handle collections and sales over calls and WhatsApp. Mostly platform development, with some work on the agents themselves, weekly meetings with the team and a growing role with clients. I also designed and built the company's landing page from scratch.",
       },
       {
         title: 'Software Developer',
@@ -174,7 +174,7 @@ const es: Copy = {
         place: 'Mozart, Montevideo',
         link: links.mozart,
         when: 'Marzo de 2026 al presente',
-        detail: 'Desarrollo la plataforma detrás de agentes de IA que gestionan cobranzas y ventas por llamadas y WhatsApp. Sobre todo trabajo en la plataforma, con algo de desarrollo en los propios agentes, reuniones semanales con el equipo y cada vez más contacto con clientes.',
+        detail: 'Desarrollo la plataforma detrás de agentes de IA que gestionan cobranzas y ventas por llamadas y WhatsApp. Sobre todo trabajo en la plataforma, con algo de desarrollo en los propios agentes, reuniones semanales con el equipo y cada vez más contacto con clientes. También diseñé y desarrollé desde cero la landing de la empresa.',
       },
       {
         title: 'Desarrollador de Software',

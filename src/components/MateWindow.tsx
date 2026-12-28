@@ -1,17 +1,12 @@
 import type { Companion, Mood } from '../lib/companion'
 import { useCopy } from '../lib/lang'
-import { MATE_BOX } from '../lib/mate'
 import { TitleBar } from './Window'
-
-const LAYERS = [
-  ['back', '#172A43'], ['body', '#F3F0E8'], ['accent', '#FF7629'], ['yerba', '#A3C25E'], ['water', '#A9D3EE'],
-] as const
 
 /** The mate and its refill prompt. They live in a layer that sticks to the top of the window. */
 export function MateWindow({ companion, mood }: { companion: Companion; mood: Mood }) {
   const { t } = useCopy()
   return (
-    <div ref={companion.ref('layer')} className="sticky top-0 z-10 h-0">
+    <div className="sticky top-0 z-10 h-0">
       <section
         ref={companion.ref('win')}
         aria-label="mate.txt"
@@ -19,17 +14,16 @@ export function MateWindow({ companion, mood }: { companion: Companion; mood: Mo
         onPointerMove={companion.drag}
         onPointerUp={companion.release}
         onPointerCancel={companion.release}
-        className="absolute top-0 left-0 cursor-grab touch-pan-y overflow-hidden rounded-md border-[1.5px] border-transparent outline-[1.5px] outline-transparent"
+        className="absolute top-0 left-0 cursor-grab touch-pan-y [contain:strict] overflow-hidden rounded-md border-[1.5px] border-transparent outline-[1.5px] outline-transparent"
       >
         <TitleBar ref={companion.ref('bar')}>mate.txt</TitleBar>
         <div
           ref={companion.ref('inner')}
           role="img"
           aria-label={t.mate.label}
-          className="ascii origin-top-left"
-          style={{ width: MATE_BOX.width, height: MATE_BOX.height }}
+          className="absolute inset-x-0 top-[41px] bottom-0"
         >
-          {LAYERS.map(([part, color]) => <pre key={part} ref={companion.ref(part)} aria-hidden style={{ color }} />)}
+          <canvas ref={companion.ref('mate')} className="absolute inset-0 size-full" />
         </div>
         <button
           ref={companion.ref('tap')}
@@ -40,7 +34,7 @@ export function MateWindow({ companion, mood }: { companion: Companion; mood: Mo
         />
       </section>
 
-      <section ref={companion.ref('ask')} aria-label={t.mate.refill} className="ask window invisible absolute w-53 opacity-0">
+      <section ref={companion.ref('ask')} aria-label={t.mate.refill} className="ask window absolute w-53">
         <p aria-live="polite" className="px-4 pt-3.5 pb-3 text-[17px] leading-snug font-medium text-navy">
           {mood === 'fresh' ? t.mate.fresh : t.mate.ask}
         </p>

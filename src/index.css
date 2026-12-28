@@ -45,29 +45,39 @@
   .project:hover .shot { transform: translate(-5px, -5px); box-shadow: 10px 10px 0 var(--color-navy); }
   .project:hover .shot img { transform: scale(1.045); }
 
-  .dot { width: 11px; height: 11px; flex: none; border-radius: 50%; background: var(--color-orange); animation: halo 2.6s ease-out infinite; }
+  .dot { width: 11px; height: 11px; flex: none; position: relative; border-radius: 50%; background: var(--color-orange); }
+  .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--color-orange); animation: halo 2.6s ease-out infinite; }
   /* Three arrows that light up one after another, pointing down the page. */
-  .falling span { display: block; line-height: .62; animation: fall 1.8s linear infinite; }
-  .falling span:nth-child(2) { animation-delay: .2s; }
-  .falling span:nth-child(3) { animation-delay: .4s; }
+  .falling span { display: block; position: relative; line-height: .62; }
+  .falling span::after { content: 'v'; position: absolute; inset: 0; color: var(--color-orange); opacity: 0; animation: fall 1.8s linear infinite; }
+  .falling span:nth-child(2)::after { animation-delay: .2s; }
+  .falling span:nth-child(3)::after { animation-delay: .4s; }
   .lang { opacity: .6; transition: opacity .25s; }
   .lang:hover, .lang[aria-pressed='true'] { opacity: 1; }
   .lang span { padding-bottom: 3px; border-bottom: 2px solid transparent; }
   .lang[aria-pressed='true'] span { border-color: var(--color-orange); }
-  .ask { transition: opacity .35s, transform .5s cubic-bezier(.2, 1.2, .3, 1); }
+  .ask { opacity: 0; visibility: hidden; transform: translateY(14px) scale(.96); transition: opacity .35s, transform .5s cubic-bezier(.2, 1.2, .3, 1), visibility 0s .35s; }
+  .ask.shown { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 
-  /* Text drawings: colored layers of characters stacked in one cell. */
-  .ascii { display: grid; font-family: var(--font-mono); font-weight: 500; line-height: 1; font-variant-ligatures: none; user-select: none; }
-  .ascii > pre { grid-area: 1 / 1; margin: 0; font: inherit; }
+  /* Follows the mouse. Only transforms and opacity change, so it never costs a layout. */
+  .trail { position: absolute; top: 0; left: 0; will-change: transform; }
+  .trail::before, .trail::after { content: ''; position: absolute; border-radius: 50%; transition: transform .3s var(--ease-soft), opacity .25s; }
+  .trail::before { inset: -5px; background: var(--color-orange); }
+  .trail::after { inset: -21px; border: 2px solid var(--color-orange); }
+  .trail[data-state='ring']::before, .trail[data-state='off']::before { opacity: 0; }
+  .trail[data-state='dot']::after, .trail[data-state='off']::after { opacity: 0; transform: scale(.25); }
+
+  /* The size of a character in the drawing of Santi; its symbols are sized from it. */
+  .ascii { font-family: var(--font-mono); font-weight: 500; line-height: 1; font-variant-ligatures: none; user-select: none; }
 }
 
 @keyframes halo {
-  0% { box-shadow: 0 0 0 0 rgba(255, 118, 41, .55); }
-  60%, 100% { box-shadow: 0 0 0 11px rgba(255, 118, 41, 0); }
+  0% { opacity: .55; transform: none; }
+  60%, 100% { opacity: 0; transform: scale(3); }
 }
 @keyframes fall {
-  0%, 45%, 100% { color: var(--color-navy); }
-  18% { color: var(--color-orange); }
+  0%, 45%, 100% { opacity: 0; }
+  18% { opacity: 1; }
 }
 @keyframes open {
   from { opacity: 0; transform: translateY(-6px); }
@@ -85,5 +95,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

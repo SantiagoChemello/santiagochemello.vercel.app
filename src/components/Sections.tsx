@@ -17,7 +17,7 @@ const ASIDE = 'gutter min-[1001px]:pr-[226px]!'
 export function Experience() {
   const { t } = useCopy()
   return (
-    <section id="experience" className={`${ASIDE} flex flex-col gap-13 pt-28 pb-24`}>
+    <section id="experience" className={`${ASIDE} flex flex-col gap-10 pt-18 pb-14 min-[1001px]:gap-13 min-[1001px]:pt-28 min-[1001px]:pb-24`}>
       <Heading>{t.experience.title}</Heading>
       <div>
         {t.experience.jobs.map((job) => (
@@ -38,7 +38,7 @@ export function Experience() {
 export function Work() {
   const { lang, t } = useCopy()
   return (
-    <section id="work" className={`${ASIDE} flex flex-col gap-18 bg-sand py-28`}>
+    <section id="work" className={`${ASIDE} flex flex-col gap-14 bg-sand py-18 min-[1001px]:gap-18 min-[1001px]:py-28`}>
       <Heading>{t.work.title}</Heading>
       {projects.filter((p) => p.image).map((p, i) => (
         <article key={p.name} className={`project flex flex-col gap-x-16 gap-y-8 min-[1001px]:items-center ${i % 2 ? 'min-[1001px]:flex-row-reverse' : 'min-[1001px]:flex-row'}`}>
@@ -62,7 +62,7 @@ export function Work() {
 export function About() {
   const { t } = useCopy()
   return (
-    <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-28 min-[1001px]:flex-row`}>
+    <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-18 min-[1001px]:flex-row min-[1001px]:py-28`}>
       <div className="flex-1"><Heading>{t.about.title}</Heading></div>
       <div className="flex flex-[1.7] flex-col gap-6 text-[clamp(22px,2vw,28px)] leading-[1.42] text-pretty">
         <p className="max-w-[27em]">{t.about.text}</p>
@@ -77,8 +77,10 @@ export function Contact({ companion, mood }: { companion: Companion; mood: Mood 
   const caption = mood === 'pouring' || mood === 'fresh' ? t.contact[mood] : t.contact.offer
   const link = 'text-link decoration-orange! py-2.5'
   return (
-    <section id="contact" className="on-navy gutter relative flex flex-col gap-14 bg-navy py-16 text-paper min-[1001px]:flex-row min-[1001px]:items-center">
-      <canvas ref={companion.ref('sea')} aria-hidden className="pointer-events-none absolute inset-0 hidden size-full min-[1001px]:block" />
+    <section id="contact" className="on-navy gutter relative flex flex-col gap-14 bg-navy py-16 text-paper md:flex-row md:items-center">
+      <div ref={companion.ref('sea')} aria-hidden className="pointer-events-none absolute inset-0 hidden min-[1001px]:block">
+        <canvas ref={companion.ref('river')} className="absolute" />
+      </div>
       <div className="relative flex min-w-0 flex-1 flex-col items-start gap-7">
         <Heading className="text-paper">{t.contact.title}</Heading>
         <p className="max-w-[25em] text-[21px] leading-normal text-sand">{t.contact.text}</p>
@@ -89,7 +91,7 @@ export function Contact({ companion, mood }: { companion: Companion; mood: Mood 
           <CvMenu label={t.contact.cv} className="decorated py-2.5" />
         </div>
       </div>
-      <div className="relative flex w-full max-w-[410px] flex-col gap-4.5">
+      <div className="relative flex w-full max-w-[410px] flex-col gap-4.5 md:max-w-[300px] min-[1001px]:max-w-[410px]">
         {/* The mate comes back to this spot. */}
         <div ref={companion.ref('end')} className="w-full" style={{ aspectRatio: MATE_WINDOW_RATIO }} />
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 text-lg">
