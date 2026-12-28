@@ -51,9 +51,14 @@
   .project:hover .shot { transform: translate(-5px, -5px); box-shadow: 10px 10px 0 var(--color-navy); }
   .project:hover .shot img { transform: scale(1.045); }
 
-  .pet .head { transform-origin: 220px 300px; transition: transform .45s cubic-bezier(.2, 1.4, .3, 1); }
-  .pet:hover .head { transform: rotate(-8deg) scale(1.05); }
-  .blink { transform-origin: 220px 190px; animation: blink 5.2s infinite; }
+  .pet .head { transform-origin: 220px 260px; transition: transform .45s cubic-bezier(.2, 1.4, .3, 1); }
+  .pet button:hover .head, .pet button:focus-visible .head { transform: rotate(-9deg) scale(1.05); }
+  .pet button:active .head { transform: rotate(5deg) scale(.96); transition-duration: .1s; }
+  .pet .name, .pet .invite { grid-area: 1 / 1; transition: opacity .2s, transform .3s var(--ease-soft); }
+  .pet .invite, .pet button:is(:hover, :focus-visible) .name { opacity: 0; transform: translateY(5px); }
+  .pet button:is(:hover, :focus-visible) .invite { opacity: 1; transform: none; }
+  .heart { position: absolute; top: -4%; width: 24px; margin-left: -12px; pointer-events: none; animation: float 1.3s ease-out forwards; }
+  .blink { transform-origin: 220px 180px; animation: blink 5.2s infinite; }
   .pet:nth-child(2) .blink { animation-delay: 1.7s; }
   .pet:nth-child(3) .blink { animation-delay: 3.1s; }
 
@@ -86,6 +91,12 @@
 @keyframes halo {
   0% { opacity: .55; transform: none; }
   60%, 100% { opacity: 0; transform: scale(3); }
+}
+@keyframes float {
+  0% { opacity: 0; transform: translateY(26px) scale(.3); }
+  22% { opacity: 1; transform: translateY(4px) scale(1.15); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-46px) scale(.9); }
 }
 @keyframes blink {
   0%, 95%, 100% { transform: none; }

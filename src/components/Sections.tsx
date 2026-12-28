@@ -68,7 +68,7 @@ export function About() {
         <Heading>{t.about.title}</Heading>
         <Pets />
       </div>
-      <div className="flex flex-[1.35] flex-col gap-5 text-xl leading-[1.55] text-pretty">
+      <div className="flex flex-[1.35] flex-col min-[1001px]:self-center gap-5 text-xl leading-[1.55] text-pretty">
         <p className="max-w-[32em]">{t.about.text}</p>
         <p className="max-w-[32em]">{t.about.personal}</p>
       </div>

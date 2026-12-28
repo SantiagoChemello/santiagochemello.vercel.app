@@ -115,7 +115,7 @@ export class Companion {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
       this.mouse = { x: e.clientX, y: e.clientY }
-      this.over = e.target instanceof Element && !!e.target.closest('a, button')
+      this.over = e.target instanceof Element && !!e.target.closest('a, button') && !e.target.closest('.pet') // the ring would cover their faces
     }
     const onLeave = () => { this.mouse = null }
     motion.addEventListener('change', onMotion)
