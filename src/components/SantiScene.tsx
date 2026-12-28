@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { startDrift, STREAMS } from '../lib/drift'
 import { SCENE } from '../lib/scene'
+import { useCopy } from '../lib/lang'
 import { currentSeason, type Season } from '../lib/season'
 
 interface Drawing { art: string[]; parts: string[] }
@@ -9,11 +10,6 @@ const DRAWINGS: Record<Season, () => Promise<{ default: Drawing }>> = {
   normal: () => import('../data/santi/normal.json'),
   halloween: () => import('../data/santi/halloween.json'),
   christmas: () => import('../data/santi/christmas.json'),
-}
-const LABEL: Record<Season, string> = {
-  normal: '',
-  halloween: ', wearing a witch hat beside a carved pumpkin, under a full moon',
-  christmas: ', wearing a Santa hat in front of a Christmas tree',
 }
 
 /** Each layer is one color. PARTS says which layer each part of the drawing belongs to. */
@@ -77,6 +73,7 @@ function animateDrawing(layers: Record<Ink, HTMLPreElement>, { art, parts }: Dra
 /** Santi at his desk, in characters. Dresses up for Halloween and Christmas on its own. */
 export function SantiScene() {
   const [season] = useState(() => currentSeason())
+  const { t } = useCopy()
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -113,7 +110,7 @@ export function SantiScene() {
       <div
         ref={box}
         role="img"
-        aria-label={`Santi at his desk with headphones on, typing on a laptop${LABEL[season]}, drawn in text characters`}
+        aria-label={t.scene[season]}
         className="ascii relative overflow-hidden"
         style={{ fontSize: `${100 / (SCENE.cols * 0.6)}cqw`, height: `${SCENE.rows}em` }}
       >

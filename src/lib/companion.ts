@@ -13,6 +13,7 @@ type Part =
 interface Rect { x: number; y: number; w: number; h: number }
 
 const BAR = 44 // title bar and borders of the mate's window
+const TALL = MATE_BOX.height / MATE_BOX.width
 const WIDE = 1000 // below this width the mate only shows at both ends of the page
 const DOCK = { width: 176, pouring: 340, margin: 22 }
 const POUR_MS = 4400
@@ -207,7 +208,7 @@ export class Companion {
     const dock: Rect = {
       w: dockWidth, h: 0,
       x: width - dockWidth - DOCK.margin,
-      y: height - (BAR + dockWidth * 1.2) - DOCK.margin,
+      y: height - (BAR + dockWidth * TALL) - DOCK.margin,
     }
 
     const gone = -page.y
@@ -240,7 +241,7 @@ export class Companion {
 
     const scale = (at.w - 3) / MATE_BOX.width
     win.style.width = `${at.w}px`
-    win.style.height = `${BAR + (at.w - 3) * 1.2}px`
+    win.style.height = `${BAR + (at.w - 3) * TALL}px`
     win.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`
     inner.style.transform = `scale(${scale})`
     if (framed !== this.framed) {
@@ -303,10 +304,10 @@ export class Companion {
 
     // Keep the characters about the same size however large the mate is.
     const solid = framed < 1
-    const want = Math.max(36, Math.min(66, ((width - 3) * 1.195) / (solid ? 3.5 : 4.7)))
+    const want = Math.max(39, Math.min(72, ((width - 3) * TALL) / (solid ? 3.5 : 4.7)))
     if (!this.rows || Math.abs(want - this.rows) > 2.2) this.rows = Math.round(want / 3) * 3
     yerba.style.color = color
-    if (this.rows > 54 && this.frame++ % 2) return
+    if (this.rows > 59 && this.frame++ % 2) return
     const key = `${this.rows} ${turn.toFixed(4)} ${solid}`
     if (!pour && key === this.drawn) return
     this.drawn = pour ? '' : key

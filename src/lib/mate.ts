@@ -11,11 +11,13 @@ type Plot = (
 type Ease = (from: number, to: number) => number
 
 /** Size of the drawing before scaling, in CSS pixels. */
-export const MATE_BOX = { width: 497, height: 594 }
+export const MATE_BOX = { width: 497, height: 648 }
+/** Width over height of the window around it, title bar included, at its largest. */
+export const MATE_WINDOW_RATIO = 410 / 575
 /** Height of one model unit inside that box. */
 export const MATE_UNIT = 178.8
 /** Where the bottom of the gourd falls inside that box. */
-export const MATE_FLOOR = 567
+export const MATE_FLOOR = 621
 
 export interface MateFrame {
   /** Rows of text; more rows, finer drawing. */
@@ -98,14 +100,14 @@ function drawThermos(plot: Plot, ease: Ease, pour: number, S: number) {
 
 export function renderMate({ rows, turn, pour, solid }: MateFrame): MateText {
   const em = MATE_BOX.height / rows
-  const pad = rows / 22
+  const pad = rows / 24 // clear rows under the gourd
   const ease: Ease = (a, b) => {
     const t = Math.max(0, Math.min(1, (pour - a) / (b - a)))
     return t * t * (3 - 2 * t)
   }
   // While water is poured the view pulls back to make room for the thermos.
   const away = pour > 0 ? ease(0, 0.17) - ease(0.83, 1) : 0
-  const S = (rows * (60 / 66) / 3.02) * (1 - 0.36 * away), C = S / 0.6
+  const S = (rows * (60 / 72) / 3.02) * (1 - 0.36 * away), C = S / 0.6
   const cols = Math.round(MATE_BOX.width / (em * 0.6)), mid = cols / 2
   const n = rows * cols
   const depth = new Float32Array(n).fill(-99)

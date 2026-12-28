@@ -1,4 +1,5 @@
 import type { Companion, Mood } from '../lib/companion'
+import { useCopy } from '../lib/lang'
 import { MATE_BOX } from '../lib/mate'
 import { TitleBar } from './Window'
 
@@ -8,6 +9,7 @@ const LAYERS = [
 
 /** The mate and its refill prompt. They live in a layer that sticks to the top of the window. */
 export function MateWindow({ companion, mood }: { companion: Companion; mood: Mood }) {
+  const { t } = useCopy()
   return (
     <div ref={companion.ref('layer')} className="sticky top-0 z-10 h-0">
       <section
@@ -23,7 +25,7 @@ export function MateWindow({ companion, mood }: { companion: Companion; mood: Mo
         <div
           ref={companion.ref('inner')}
           role="img"
-          aria-label="A mate with its metal straw, drawn in text characters and slowly turning"
+          aria-label={t.mate.label}
           className="ascii origin-top-left"
           style={{ width: MATE_BOX.width, height: MATE_BOX.height }}
         >
@@ -33,19 +35,19 @@ export function MateWindow({ companion, mood }: { companion: Companion; mood: Mo
           ref={companion.ref('tap')}
           type="button"
           onClick={companion.tapMate}
-          aria-label="Pour water into the mate"
+          aria-label={t.mate.tap}
           className="absolute inset-x-0 top-10 bottom-0 hidden"
         />
       </section>
 
-      <section ref={companion.ref('ask')} aria-label="Mate refill" className="ask window invisible absolute w-53 opacity-0">
+      <section ref={companion.ref('ask')} aria-label={t.mate.refill} className="ask window invisible absolute w-53 opacity-0">
         <p aria-live="polite" className="px-4 pt-3.5 pb-3 text-[17px] leading-snug font-medium text-navy">
-          {mood === 'fresh' ? 'Good as new.' : 'This mate is losing its flavor.'}
+          {mood === 'fresh' ? t.mate.fresh : t.mate.ask}
         </p>
         {mood !== 'fresh' && (
           <div className="flex border-t-[1.5px] border-navy text-base text-navy">
-            <button type="button" onClick={companion.pour} className="min-h-[46px] flex-1 border-r-[1.5px] border-navy bg-orange font-bold">Pour water</button>
-            <button type="button" onClick={companion.later} className="min-h-[46px] px-3.5 font-medium">Later</button>
+            <button type="button" onClick={companion.pour} className="min-h-[46px] flex-1 border-r-[1.5px] border-navy bg-orange font-bold">{t.mate.pour}</button>
+            <button type="button" onClick={companion.later} className="min-h-[46px] px-3.5 font-medium">{t.mate.later}</button>
           </div>
         )}
       </section>
