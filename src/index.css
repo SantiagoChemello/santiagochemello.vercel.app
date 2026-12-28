@@ -12,22 +12,28 @@
 }
 
 @layer base {
+  :root { --gutter: clamp(20px, 5vw, 72px); }
   html { scroll-behavior: smooth; }
+  /* On very large monitors everything grows a step, and the content stays within reach of the eye. */
+  @media (min-width: 2000px) {
+    :root { --gutter: max(72px, (100vw - 2240px) / 2); }
+    html { font-size: 125%; }
+  }
   body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
   button { cursor: pointer; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 3px; }
 }
 
 @layer components {
-  .gutter { padding-inline: clamp(20px, 5vw, 72px); }
+  .gutter { padding-inline: var(--gutter); }
 
   .window { border: 1.5px solid var(--color-navy); border-radius: 6px; overflow: hidden; background: var(--color-paper); }
   .stripes { flex: 1; height: 11px; background: repeating-linear-gradient(var(--color-navy) 0 1px, transparent 1px 5px); }
 
   .btn { display: inline-block; border-radius: 4px; font-weight: 700; transition: transform .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
-  .btn:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--color-navy); }
-  .on-navy .btn:hover { box-shadow: 5px 5px 0 var(--color-paper); }
-  .btn:active { transform: none; box-shadow: none; transition-duration: .06s; }
+  .btn:not([aria-disabled='true']):hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--color-navy); }
+  .on-navy .btn:not([aria-disabled='true']):hover { box-shadow: 5px 5px 0 var(--color-paper); }
+  .btn:not([aria-disabled='true']):active { transform: none; box-shadow: none; transition-duration: .06s; }
 
   .text-link { text-decoration: underline 2px; text-underline-offset: 6px; }
   .text-link:hover { text-decoration-color: var(--color-orange); }

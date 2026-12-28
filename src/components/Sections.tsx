@@ -8,11 +8,11 @@ import { CvMenu } from './CvMenu'
 import { Window } from './Window'
 
 const Heading = ({ children, className = 'text-navy' }: { children: ReactNode; className?: string }) => (
-  <h2 className={`text-[clamp(44px,5.6vw,80px)] leading-[0.98] font-extrabold tracking-[-0.04em] ${className}`}>{children}</h2>
+  <h2 className={`text-[clamp(44px,5.6vw,80px)] min-[2000px]:text-[100px] leading-[0.98] font-extrabold tracking-[-0.04em] ${className}`}>{children}</h2>
 )
 
 // On wide screens the right margin leaves room for the mate docked in the corner.
-const ASIDE = 'gutter min-[1001px]:pr-[226px]!'
+const ASIDE = 'gutter min-[1001px]:pr-[max(226px,var(--gutter))]! min-[2000px]:pr-[max(280px,var(--gutter))]!'
 
 export function Experience() {
   const { t } = useCopy()
@@ -22,7 +22,7 @@ export function Experience() {
       <div>
         {t.experience.jobs.map((job) => (
           <article key={job.title} className="job grid gap-x-14 gap-y-3 border-t-[1.5px] border-navy py-8.5 md:grid-cols-2">
-            <div className="flex flex-col gap-2 text-[19px]">
+            <div className="flex flex-col gap-2 text-[1.1875rem]">
               <h3 className="text-3xl leading-[1.1] font-extrabold tracking-[-0.02em] text-navy">{job.title}</h3>
               {job.place && <p>{job.link ? <a href={job.link} target="_blank" rel="noopener noreferrer" className="text-link">{job.place}</a> : job.place}</p>}
               {job.when && <p className="font-semibold text-navy">{job.when}</p>}
@@ -48,7 +48,7 @@ export function Work() {
             </Window>
           </div>
           <div className="flex min-w-0 flex-col items-start gap-4 min-[1001px]:flex-1">
-            <h3 className="text-[clamp(32px,3.4vw,48px)] leading-none font-extrabold tracking-[-0.03em] text-navy">{p.name}</h3>
+            <h3 className="text-[clamp(32px,3.4vw,3rem)] leading-none font-extrabold tracking-[-0.03em] text-navy">{p.name}</h3>
             <p className="max-w-[26em] text-xl leading-normal text-pretty">{p.description[lang]}</p>
             <p className="text-lg font-bold text-navy">{p.stack}</p>
             {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" className="text-link py-2.5 text-lg font-medium text-navy">{t.work.repository}<span className="sr-only">: {p.name}</span></a>}
@@ -64,7 +64,7 @@ export function About() {
   return (
     <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-18 min-[1001px]:flex-row min-[1001px]:py-28`}>
       <div className="flex-1"><Heading>{t.about.title}</Heading></div>
-      <div className="flex flex-[1.7] flex-col gap-6 text-[clamp(22px,2vw,28px)] leading-[1.42] text-pretty">
+      <div className="flex flex-[1.7] flex-col gap-6 text-[clamp(22px,2vw,1.75rem)] leading-[1.42] text-pretty">
         <p className="max-w-[27em]">{t.about.text}</p>
         <p className="max-w-[27em]">{t.about.personal}</p>
       </div>
@@ -75,6 +75,7 @@ export function About() {
 export function Contact({ companion, mood }: { companion: Companion; mood: Mood }) {
   const { t } = useCopy()
   const caption = mood === 'pouring' || mood === 'fresh' ? t.contact[mood] : t.contact.offer
+  const busy = mood === 'pouring' || mood === 'fresh'
   const link = 'text-link decoration-orange! py-2.5'
   return (
     <section id="contact" className="on-navy gutter relative flex flex-col gap-14 bg-navy py-16 text-paper md:flex-row md:items-center">
@@ -83,7 +84,7 @@ export function Contact({ companion, mood }: { companion: Companion; mood: Mood 
       </div>
       <div className="relative flex min-w-0 flex-1 flex-col items-start gap-7">
         <Heading className="text-paper">{t.contact.title}</Heading>
-        <p className="max-w-[25em] text-[21px] leading-normal text-sand">{t.contact.text}</p>
+        <p className="max-w-[25em] text-[1.3125rem] leading-normal text-sand">{t.contact.text}</p>
         <CopyEmail />
         <div className="flex flex-wrap gap-x-8 gap-y-1.5 pt-3 text-xl font-medium">
           <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className={link}>LinkedIn</a>
@@ -91,14 +92,18 @@ export function Contact({ companion, mood }: { companion: Companion; mood: Mood 
           <CvMenu label={t.contact.cv} className="decorated py-2.5" />
         </div>
       </div>
-      <div className="relative flex w-full max-w-[410px] flex-col gap-4.5 md:max-w-[300px] min-[1001px]:max-w-[410px]">
+      <div className="relative flex w-full max-w-[410px] flex-col gap-4.5 min-[768px]:max-w-[300px] min-[1001px]:max-w-[clamp(270px,min((100svh-230px)*0.713,30vw),410px)] min-[2000px]:max-w-[clamp(270px,calc((100svh-230px)*0.713),500px)]">
         {/* The mate comes back to this spot. */}
         <div ref={companion.ref('end')} className="w-full" style={{ aspectRatio: MATE_WINDOW_RATIO }} />
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 text-lg">
-          <span aria-live="polite">{caption}</span>
-          {(mood === 'quiet' || mood === 'ask') && (
-            <button type="button" onClick={companion.pour} className="btn min-h-[46px] border-[1.5px] border-paper bg-navy px-4.5 font-semibold!">{t.contact.pour}</button>
-          )}
+        <div className="flex flex-col items-start gap-2.5 text-lg">
+          {/* Every caption takes up its place, so the page never changes height while water is poured. */}
+          <p className="sr-only" aria-live="polite">{caption}</p>
+          <p aria-hidden className="grid whitespace-nowrap">
+            {[t.contact.offer, t.contact.pouring, t.contact.fresh].map((line) => (
+              <span key={line} className={`col-start-1 row-start-1 ${line === caption ? '' : 'invisible'}`}>{line}</span>
+            ))}
+          </p>
+          <button type="button" aria-disabled={busy} onClick={busy ? undefined : companion.pour} className="btn min-h-[46px] border-[1.5px] border-paper bg-navy px-4.5 font-semibold! transition-opacity duration-300 aria-disabled:cursor-default aria-disabled:opacity-40">{t.contact.pour}</button>
         </div>
       </div>
     </section>

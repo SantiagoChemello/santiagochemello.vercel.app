@@ -42,7 +42,7 @@ export function CopyEmail() {
         type="button"
         onClick={copyIt}
         aria-label={`${t.contact.copy}: ${links.email}`}
-        className="btn flex! items-center gap-3 bg-orange px-6 py-4 text-left text-[clamp(16px,1.5vw,21px)] text-navy"
+        className="btn flex! items-center gap-3 bg-orange px-6 py-4 text-left text-[clamp(16px,1.5vw,1.3125rem)] text-navy"
       >
         <span className="wrap-anywhere">{links.email}</span>
         <Icon aria-hidden size={20} className="flex-none" />

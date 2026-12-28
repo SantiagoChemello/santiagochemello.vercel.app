@@ -46,6 +46,7 @@ export class Companion {
   private fine = false // there is a mouse
   private raf = 0
   private last = 0
+  private waited = 0 // seconds since the mate was last drawn
   private pace = 16 // how long frames are taking, in milliseconds
   private turnNumber = 0
   private hush = 0
@@ -239,7 +240,7 @@ export class Companion {
       y: art.y + SCENE.mate.y * u - 42.5 - (MATE_FLOOR * (deskWidth - 3)) / MATE_BOX.width,
     }
     const grow = pour > 0 ? ease(clamp(pour / 0.15)) - ease(clamp((pour - 0.86) / 0.14)) : 0
-    const dockWidth = DOCK.width + (DOCK.pouring - DOCK.width) * grow
+    const dockWidth = (DOCK.width + (DOCK.pouring - DOCK.width) * grow) * (width >= 2000 ? 1.25 : 1)
     const dock: Rect = {
       w: dockWidth, h: 0,
       x: width - dockWidth - DOCK.margin,
@@ -332,6 +333,7 @@ export class Companion {
       this.rolled = this.rolled === null ? aim : this.rolled + (aim - this.rolled) * follow(7)
     }
     const spin = (this.rolled ?? 0) + this.extra
+    const lively = pour > 0 || !!this.grab || Math.abs(this.push) > 0.002 || Math.abs(this.read * 14 - (this.rolled ?? 0)) > 0.02
     let turn = this.angle - spin
     if (pour > 0) {
       // Bring the wet side to the front, so the water never falls on the dry pile.
@@ -357,11 +359,15 @@ export class Companion {
       if (this.canvasWidth !== shown && fit(canvas, shown, shown * TALL)) this.drawn = ''
       this.canvasWidth = shown
     }
+    // Turning slowly by itself, half the frames look the same; fast screens don't need them all either.
+    this.waited += dt
+    if (this.drawn !== '' && this.waited < (lively || !still ? 0.012 : this.pace > 21 ? 0.045 : 0.03)) return
     // A device that can't keep up draws the mate every other frame, and scrolling stays light.
     if (this.pace > 21 && this.turnNumber++ % 2 && this.drawn !== '') return
     const key = `${this.rows} ${turn.toFixed(3)} ${solid} ${yerba}`
     if (!pour && key === this.drawn) return
     this.drawn = pour ? 'pouring' : key
+    this.waited = 0
 
     const g = canvas.getContext('2d')
     if (!g) return
