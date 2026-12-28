@@ -8,7 +8,7 @@ A one-page portfolio in English and Spanish, with a mate that keeps you company 
 
 ## What it does
 
-- **The mate:** a 3D mate drawn in text characters. It leaves Santi's desk as you scroll, waits in the corner and loses its flavor as you read, until you pour it more water. Drag it to turn it.
+- **The mate:** a 3D mate drawn in text characters. It leaves Santi's desk as you scroll, waits in the corner and, halfway down, asks if you'd like another. Drag it to turn it.
 - **Santi at his desk:** also drawn in characters. He types, blinks and dresses up for Halloween and Christmas on his own.
 - **Two languages:** English by default, with a switch to Spanish that it remembers. The CV comes in both.
 - **Every screen:** from small phones to ultrawide monitors. On small screens the mate stays at both ends of the page.

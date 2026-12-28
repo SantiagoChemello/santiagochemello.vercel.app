@@ -19,11 +19,11 @@ interface Layout { width: number; height: number; page: number; art: Rect; end: 
 const BAR = 44 // title bar and borders of the mate's window
 const TALL = MATE_BOX.height / MATE_BOX.width
 const WIDE = 1000 // below this width the mate only shows at both ends of the page
-const DOCK = { width: 176, pouring: 340, margin: 22 }
+const DOCK = { width: 176, pouring: 228, margin: 22 }
 const POUR_MS = 4400
 const PAPER = '#F3F0E8', ORANGE = '#FF7629', WATER = '#A9D3EE'
 const POURING = -0.95 // how the mate is turned while water is poured
-const FRESH = [163, 194, 94], WASHED = [196, 199, 128], WET = '#8FA050'
+const YERBA = '#A3C25E', WET = '#8FA050'
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const mix = (a: Rect, b: Rect, t: number): Rect => ({
@@ -32,8 +32,7 @@ const mix = (a: Rect, b: Rect, t: number): Rect => ({
 
 /**
  * Runs everything that moves with the page: the mate that leaves Santi's desk, docks in
- * the corner, washes out as you read and grows again at the end; the thermos; the pointer's
- * trail; and the river in the contact section. It writes styles straight to the elements,
+ * the corner and grows again at the end; the thermos; the pointer's trail; and the river in the contact section. It writes styles straight to the elements,
  * so React only renders when the mood changes.
  */
 export class Companion {
@@ -69,11 +68,8 @@ export class Companion {
   private dragged = false
 
   private read = 0
-  private since = 0
-  private wash: number | null = null
   private asked = false
   private pourStart: number | null = null
-  private pourWash = 0
   private pourTurn: { from: number; to: number } | null = null
 
   private mouse: { x: number; y: number } | null = null
@@ -153,7 +149,6 @@ export class Companion {
   pour = () => {
     if (this.pourStart !== null) return
     this.pourStart = performance.now()
-    this.pourWash = this.wash ?? 0
     this.over = false
     this.setMood('pouring')
     if (this.calm) this.finish()
@@ -190,8 +185,6 @@ export class Companion {
   private finish() {
     this.pourStart = null
     this.asked = true
-    this.since = this.read
-    this.wash = 0
     this.setMood('fresh')
     clearTimeout(this.hush)
     this.hush = window.setTimeout(() => { if (this.mood === 'fresh') this.setMood('quiet') }, 4200)
@@ -320,14 +313,6 @@ export class Companion {
     const canvas = this.el.mate
     if (!(canvas instanceof HTMLCanvasElement)) return
 
-    // Reading washes the yerba out, the way a mate does; water brings it back.
-    const goal = clamp((this.read - this.since) / Math.max(0.12, 1 - this.since))
-    if (pour > 0) this.wash = this.pourWash * (1 - clamp((pour - 0.36) / 0.34))
-    else this.wash = this.wash === null ? goal : this.wash + (goal - this.wash) * follow(4)
-    const wash = this.wash
-    const shadeOf = Math.round(wash * 24) / 24 // few enough colors to keep their characters painted
-    const yerba = `rgb(${FRESH.map((c, i) => Math.round(c + (WASHED[i] - c) * shadeOf)).join(', ')})`
-
     // Scrolling turns it too, where it travels with the reader.
     const aim = this.layout && this.layout.width > WIDE ? this.read * 14 : 0
     if (!this.calm) {
@@ -370,7 +355,7 @@ export class Companion {
     if (this.drawn !== '' && this.waited < (lively || !still ? 0.012 : this.pace > 21 ? 0.045 : 0.03)) return
     // A device that can't keep up draws the mate every other frame, and scrolling stays light.
     if (this.pace > 21 && this.turnNumber++ % 2 && this.drawn !== '') return
-    const key = `${this.rows} ${turn.toFixed(3)} ${solid} ${yerba}`
+    const key = `${this.rows} ${turn.toFixed(3)} ${solid}`
     if (!pour && key === this.drawn) return
     this.drawn = pour ? 'pouring' : key
     this.waited = 0
@@ -395,7 +380,7 @@ export class Companion {
         if (to >= 0) g.fillRect(Math.floor((from - 2) * cw), Math.floor(r * ch), Math.ceil((to - from + 5) * cw), Math.ceil(ch) + 1)
       }
     }
-    const sheets = [PAPER, ORANGE, yerba, WATER, WET].map((color) => glyphs(ch, color))
+    const sheets = [PAPER, ORANGE, YERBA, WATER, WET].map((color) => glyphs(ch, color))
     for (let k = 0, r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++, k++) if (chars[k]) sheets[layers[k]].draw(g, chars[k], c * cw, r * ch)
     }
