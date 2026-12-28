@@ -9,7 +9,7 @@ export const profile = {
 }
 
 export const about =
-  "I'm a Computer Engineering student at Universidad ORT Uruguay with a year and a half of hands-on experience building software. I care about code quality, continuous learning and working well as a team."
+  "I'm Santiago Chemello, a Computer Engineering student at Universidad ORT Uruguay with a year and a half of hands-on experience building software. I care about code quality, continuous learning and working well as a team."
 
 export interface Job { title: string; place?: string; when?: string; detail: string }
 

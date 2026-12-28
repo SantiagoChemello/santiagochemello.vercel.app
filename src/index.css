@@ -14,7 +14,6 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
-  [id] { scroll-margin-top: 53px; }
   button { cursor: pointer; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 3px; }
 }
@@ -30,8 +29,6 @@
   .on-navy .btn:hover { box-shadow: 5px 5px 0 var(--color-paper); }
   .btn:active { transform: none; box-shadow: none; transition-duration: .06s; }
 
-  .nav-link { background: linear-gradient(var(--color-orange), var(--color-orange)) 0 calc(100% - 8px) / 0 2.5px no-repeat; transition: background-size .35s var(--ease-soft); }
-  .nav-link:hover { background-size: 100% 2.5px; }
   .text-link { text-decoration: underline 2px; text-underline-offset: 6px; }
   .text-link:hover { text-decoration-color: var(--color-orange); }
 
@@ -46,6 +43,10 @@
   .project:hover .shot img { transform: scale(1.045); }
 
   .dot { width: 11px; height: 11px; flex: none; border-radius: 50%; background: var(--color-orange); animation: halo 2.6s ease-out infinite; }
+  /* Three arrows that light up one after another, pointing down the page. */
+  .falling span { display: block; line-height: .62; animation: fall 1.8s linear infinite; }
+  .falling span:nth-child(2) { animation-delay: .2s; }
+  .falling span:nth-child(3) { animation-delay: .4s; }
   .ask { transition: opacity .35s, transform .5s cubic-bezier(.2, 1.2, .3, 1); }
 
   /* Text drawings: colored layers of characters stacked in one cell. */
@@ -56,6 +57,10 @@
 @keyframes halo {
   0% { box-shadow: 0 0 0 0 rgba(255, 118, 41, .55); }
   60%, 100% { box-shadow: 0 0 0 11px rgba(255, 118, 41, 0); }
+}
+@keyframes fall {
+  0%, 45%, 100% { color: var(--color-navy); }
+  18% { color: var(--color-orange); }
 }
 @keyframes unroll {
   from { clip-path: inset(0 0 90% 0 round 6px); }

@@ -7,7 +7,7 @@ export type Mood = 'quiet' | 'ask' | 'pouring' | 'fresh'
 
 type Part =
   | 'root' | 'layer' | 'win' | 'bar' | 'inner' | 'tap' | 'ask'
-  | 'scene' | 'end' | 'status' | 'sea' | 'trailLayer' | 'trail'
+  | 'scene' | 'hint' | 'end' | 'status' | 'sea' | 'trailLayer' | 'trail'
   | 'back' | 'body' | 'accent' | 'yerba' | 'water'
 
 interface Rect { x: number; y: number; w: number; h: number }
@@ -212,6 +212,11 @@ export class Companion {
 
     const gone = -page.y
     this.read = clamp(gone / Math.max(1, page.h - height))
+    if (this.el.hint) {
+      const left = 1 - clamp(gone / 180)
+      this.el.hint.style.opacity = `${left}`
+      this.el.hint.style.visibility = left ? 'visible' : 'hidden'
+    }
     const outAim = clamp((gone - 60) / (desk.h * 0.8)), homeAim = clamp((height - 80 - final.y) / (final.h * 0.8))
     const f = this.calm ? 1 : follow(11)
     this.out = this.out === null ? outAim : this.out + (outAim - this.out) * f
