@@ -51,13 +51,13 @@
   .project:hover .shot { transform: translate(-5px, -5px); box-shadow: 10px 10px 0 var(--color-navy); }
   .project:hover .shot img { transform: scale(1.045); }
 
-  /* The dogs move in steps, like in an old game. */
-  .pet button:is(:hover, :focus-visible) .head { animation: hop .9s steps(1) infinite; }
-  .pet button:active .head { animation: none; transform: translateY(4%) scale(1.03, .95); }
-  .pet .name, .pet .invite { grid-area: 1 / 1; transition: opacity .2s, transform .3s var(--ease-soft); }
-  .pet .invite, .pet button:is(:hover, :focus-visible) .name { opacity: 0; transform: translateY(5px); }
-  .pet button:is(:hover, :focus-visible) .invite { opacity: 1; transform: none; }
-  .heart { position: absolute; top: -2%; margin-left: -10px; pointer-events: none; animation: float 1.3s steps(9) forwards; }
+  .lift { will-change: transform; transition: transform .55s cubic-bezier(.2, .9, .25, 1); }
+  .sway { will-change: transform; transform-origin: 50% 80%; --swing: 0; transition: --swing .55s ease-out; animation: sway 3.4s ease-in-out infinite paused; }
+  .pet button:is(:hover, :focus-visible) .lift { transform: translateY(-7px) scale(1.06); }
+  .pet button:is(:hover, :focus-visible) .sway { --swing: 1; animation-play-state: running; }
+  .pet button:active .lift { transform: translateY(1px) scale(1.04, .97); transition-duration: .12s; }
+  .petting .pet button { cursor: none; }
+  .heart { position: absolute; top: -2%; margin-left: -10px; pointer-events: none; animation: float 1.3s ease-out forwards; }
   .eyes { animation: blink 5.2s steps(1) infinite; }
   .lids { opacity: 0; animation: lids 5.2s steps(1) infinite; }
   .pet:nth-child(2) :is(.eyes, .lids) { animation-delay: 1.7s; }
@@ -82,12 +82,19 @@
   .trail::before, .trail::after { content: ''; position: absolute; border-radius: 50%; transition: transform .3s var(--ease-soft), opacity .25s; }
   .trail::before { inset: -5px; background: var(--color-orange); }
   .trail::after { inset: -21px; border: 2px solid var(--color-orange); }
-  .trail[data-state='ring']::before, .trail[data-state='off']::before { opacity: 0; }
-  .trail[data-state='dot']::after, .trail[data-state='off']::after { opacity: 0; transform: scale(.25); }
+  .trail:not([data-state='dot'])::before { opacity: 0; }
+  .trail:not([data-state='ring'])::after { opacity: 0; transform: scale(.25); }
+  .hand { position: absolute; top: -14px; left: -18px; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .3s cubic-bezier(.2, 1.3, .3, 1); }
+  .trail[data-state='pet'] .hand { opacity: 1; transform: none; }
+  .petting:has(.pet button:active) .hand { transform: translateY(5px) rotate(-9deg); transition-duration: .1s; }
+  .hand span { position: absolute; top: 25px; left: 33px; padding: 1px 8px 2px; border: 1.5px solid var(--color-navy); border-radius: 5px; background: var(--color-paper); color: var(--color-navy); font-size: 14px; font-weight: 700; line-height: 1.35; }
 
   /* The size of a character in the drawing of Santi; its symbols are sized from it. */
   .ascii { font-family: var(--font-mono); font-weight: 500; line-height: 1; font-variant-ligatures: none; user-select: none; }
 }
+
+/* How much a dog sways: it goes back to 0 little by little, so it never jumps. */
+@property --swing { syntax: '<number>'; inherits: false; initial-value: 0; }
 
 @keyframes halo {
   0% { opacity: .55; transform: none; }
@@ -99,10 +106,11 @@
   60% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-34px); }
 }
-@keyframes hop {
-  0%, 60%, 100% { transform: none; }
-  20% { transform: translateY(-3.8%); }
-  40% { transform: translateY(-7.6%); }
+@keyframes sway {
+  0%, 100% { transform: none; }
+  25% { transform: translateY(calc(var(--swing) * -3px)) rotate(calc(var(--swing) * 2.2deg)); }
+  50% { transform: translateY(calc(var(--swing) * 1px)); }
+  75% { transform: translateY(calc(var(--swing) * -3px)) rotate(calc(var(--swing) * -2.2deg)); }
 }
 @keyframes blink {
   0%, 100% { opacity: 1; }

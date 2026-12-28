@@ -120,8 +120,9 @@ const en = {
   about: {
     title: 'About me',
     pets: {
-      title: 'My pets',
-      pet: 'pet',
+      title: 'pets',
+      pet: 'Pet',
+      invite: 'Pet',
       polo: 'Polo, a white dog with brown patches and one spotted ear',
       leo: 'Leo, a brown dog with a dark muzzle and a friendly smile',
       lana: 'Lana, a black brindle dog with her tongue out',
@@ -211,8 +212,9 @@ const es: Copy = {
   about: {
     title: 'Sobre mí',
     pets: {
-      title: 'Mis mascotas',
-      pet: 'mimar a',
+      title: 'mascotas',
+      pet: 'Mimar',
+      invite: 'Mimar a',
       polo: 'Polo, un perro blanco con manchas marrones y una oreja a lunares',
       leo: 'Leo, un perro marrón de hocico oscuro y sonrisa simpática',
       lana: 'Lana, una perra negra atigrada con la lengua afuera',

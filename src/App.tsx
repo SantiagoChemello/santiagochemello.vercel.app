@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { LangSwitch } from './components/LangSwitch'
 import { Hero } from './components/Hero'
 import { MateWindow } from './components/MateWindow'
+import { PettingHand } from './components/Pets'
 import { About, Contact, Experience, Work } from './components/Sections'
 import { copy, type Lang } from './data/content'
 import { Companion } from './lib/companion'
@@ -29,7 +30,7 @@ export default function App() {
         <LangSwitch lang={lang} onChange={choose} />
         <MateWindow companion={companion} mood={mood} />
         <div aria-hidden className="pointer-events-none sticky top-0 z-40 h-0">
-          <div ref={companion.ref('trail')} className="trail" data-state="off" />
+          <div ref={companion.ref('trail')} className="trail" data-state="off"><PettingHand /></div>
         </div>
         <main>
           <Hero companion={companion} />

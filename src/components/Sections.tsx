@@ -64,9 +64,15 @@ export function About() {
   const { t } = useCopy()
   return (
     <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-18 min-[1001px]:flex-row min-[1001px]:py-28`}>
-      <div className="flex min-w-0 flex-1 flex-col gap-8">
-        <Heading>{t.about.title}</Heading>
-        <Pets />
+      <div className="min-w-0 flex-1">
+        <div className="mx-auto flex max-w-92 flex-col items-center gap-8 text-center min-[1001px]:mx-0">
+          <Heading>
+            <span className="block whitespace-nowrap">{t.about.title}</span>
+            <span className="my-[0.08em] block text-[0.62em] text-orange">&amp;</span>
+            <span className="block">{t.about.pets.title}</span>
+          </Heading>
+          <Pets />
+        </div>
       </div>
       <div className="flex flex-[1.35] flex-col min-[1001px]:self-center gap-5 text-xl leading-[1.55] text-pretty">
         <p className="max-w-[32em]">{t.about.text}</p>

@@ -45,13 +45,16 @@ function Pet({ id, name }: { id: Id; name: string }) {
   return (
     <li className="pet relative">
       <button type="button" onClick={cuddle} className="flex w-full flex-col items-center gap-1.5 rounded-md">
-        <svg viewBox="0 0 34 26" shapeRendering="crispEdges" role="img" aria-label={t.about.pets[id]} className="head block w-full overflow-visible">
-          <Dog id={id} happy={hearts.length > 0} />
-        </svg>
-        <span className="grid justify-items-center text-base font-semibold whitespace-nowrap text-navy">
-          <span aria-hidden className="name">{name}</span>
-          <span className="invite">{t.about.pets.pet} {name}</span>
+        {/* One layer rises under the mouse and the other sways. */}
+        <span className="lift block w-full">
+          <span className="sway block">
+            <svg viewBox="0 0 34 26" shapeRendering="crispEdges" role="img" aria-label={t.about.pets[id]} className="block w-full overflow-visible">
+              <Dog id={id} happy={hearts.length > 0} />
+            </svg>
+          </span>
         </span>
+        <span className="sr-only">{t.about.pets.invite}</span>
+        <span className="text-lg font-semibold text-navy">{name}</span>
       </button>
       {hearts.map((h) => (
         <svg key={h} aria-hidden viewBox="0 0 7 6" shapeRendering="crispEdges" className="heart" style={{ left: `${SPOTS[h % 5]}%`, width: h % 2 ? 14 : 21 }}>
@@ -63,15 +66,33 @@ function Pet({ id, name }: { id: Id; name: string }) {
   )
 }
 
-/** Santi's three dogs, in pixels. They hop under the mouse and like to be petted. */
+/** Santi's three dogs, in pixels. They float under the mouse and like to be petted. */
 export function Pets() {
+  return (
+    <ul className="grid w-full grid-cols-3 gap-6">
+      {PETS.map(([id, name]) => <Pet key={id} id={id} name={name} />)}
+    </ul>
+  )
+}
+
+const HAND = [
+  '.......oo.......', '...oo.offooo....', '..offooffoffo...', '..offooffoffo.o.',
+  '...offoffoffoofo', '...offoffoffoffo', '.oo.offffffffffo', 'offooffffffffffo',
+  'offfffffffffffo.', '.offffffffffffo.', '..offfffffffffo.', '..offffffffffo..',
+  '...offffffffo...', '....offffffo....', '....offffffo....', '....oooooooo....',
+]
+const cells = (kind: string) => HAND.flatMap((row, y) => [...row].map((c, x) => (c === kind ? `M${x} ${y}h1v1h-1z` : ''))).join('')
+
+/** What the mouse turns into over a dog. The pointer's trail carries it. */
+export function PettingHand() {
   const { t } = useCopy()
   return (
-    <div className="flex flex-col gap-5">
-      <h3 className="text-2xl font-bold tracking-[-0.02em] text-navy">{t.about.pets.title}</h3>
-      <ul className="grid max-w-88 grid-cols-3 gap-6">
-        {PETS.map(([id, name]) => <Pet key={id} id={id} name={name} />)}
-      </ul>
+    <div className="hand">
+      <svg viewBox="0 0 16 16" shapeRendering="crispEdges" className="block w-9">
+        <path d={cells('f')} fill="#FFFDF8" />
+        <path d={cells('o')} fill="#3B2A24" />
+      </svg>
+      <span>{t.about.pets.pet}</span>
     </div>
   )
 }

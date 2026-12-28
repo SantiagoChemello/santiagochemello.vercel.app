@@ -78,6 +78,7 @@ export class Companion {
 
   private mouse: { x: number; y: number } | null = null
   private over = false
+  private petting = false
   private trail: { x: number; y: number } | null = null
   private lean = { x: 0, y: 0 }
   private seaAt = 0
@@ -115,7 +116,8 @@ export class Companion {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
       this.mouse = { x: e.clientX, y: e.clientY }
-      this.over = e.target instanceof Element && !!e.target.closest('a, button') && !e.target.closest('.pet') // the ring would cover their faces
+      this.petting = e.target instanceof Element && !!e.target.closest('.pet button')
+      this.over = !this.petting && e.target instanceof Element && !!e.target.closest('a, button')
     }
     const onLeave = () => { this.mouse = null }
     motion.addEventListener('change', onMotion)
@@ -404,14 +406,18 @@ export class Companion {
     if (!trail || !this.layout || !this.fine) return
     if (!this.mouse || this.calm) {
       if (this.trail) trail.dataset.state = 'off'
+      this.el.root?.classList.remove('petting')
       this.trail = null
       return
     }
     const { x, y } = this.mouse, { width } = this.layout
-    // A dot off the arrow's tail; a ring around the tip on anything clickable.
-    const aim = { x: x + (this.over ? 0 : 16), y: y + (this.over ? 0 : 20) }
-    const fresh = !this.trail, t = (this.trail ??= aim), f = follow(13)
-    const state = this.over ? 'ring' : 'dot'
+    // A dot off the arrow's tail; a ring around the tip on anything clickable; a hand, instead of
+    // the arrow, over the dogs.
+    const at = this.over || this.petting
+    const aim = { x: x + (at ? 0 : 16), y: y + (at ? 0 : 20) }
+    const fresh = !this.trail, t = (this.trail ??= aim), f = this.petting ? 1 : follow(13)
+    const state = this.petting ? 'pet' : this.over ? 'ring' : 'dot'
+    this.el.root?.classList.toggle('petting', this.petting)
     if (trail.dataset.state !== state) trail.dataset.state = state
     if (fresh || Math.abs(aim.x - t.x) + Math.abs(aim.y - t.y) > 0.05) {
       t.x += (aim.x - t.x) * f
