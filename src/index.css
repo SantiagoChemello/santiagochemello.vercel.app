@@ -57,6 +57,11 @@
   .pet button:is(:hover, :focus-visible) .sway { --swing: 1; animation-play-state: running; }
   .pet button:active .lift { transform: translateY(1px) scale(1.04, .97); transition-duration: .12s; }
   .petting .pet button { cursor: none; }
+  /* Each name comes up under its dog. Where there is no mouse, they are always there. */
+  @media (hover: hover) {
+    .pet .name { opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .45s cubic-bezier(.2, .9, .25, 1); }
+    .pet button:is(:hover, :focus-visible) .name { opacity: 1; transform: none; }
+  }
   .heart { position: absolute; top: -2%; margin-left: -10px; pointer-events: none; animation: float 1.3s ease-out forwards; }
   .eyes { animation: blink 5.2s steps(1) infinite; }
   .lids { opacity: 0; animation: lids 5.2s steps(1) infinite; }
@@ -87,7 +92,7 @@
   .hand { position: absolute; top: -14px; left: -18px; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .3s cubic-bezier(.2, 1.3, .3, 1); }
   .trail[data-state='pet'] .hand { opacity: 1; transform: none; }
   .petting:has(.pet button:active) .hand { transform: translateY(5px) rotate(-9deg); transition-duration: .1s; }
-  .hand span { position: absolute; top: 25px; left: 33px; padding: 1px 8px 2px; border: 1.5px solid var(--color-navy); border-radius: 5px; background: var(--color-paper); color: var(--color-navy); font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .hand span { position: absolute; top: 4px; left: 33px; padding: 1px 8px 2px; border: 1.5px solid var(--color-navy); border-radius: 5px; background: var(--color-paper); color: var(--color-navy); font-size: 14px; font-weight: 700; line-height: 1.35; }
 
   /* The size of a character in the drawing of Santi; its symbols are sized from it. */
   .ascii { font-family: var(--font-mono); font-weight: 500; line-height: 1; font-variant-ligatures: none; user-select: none; }

@@ -54,7 +54,7 @@ function Pet({ id, name }: { id: Id; name: string }) {
           </span>
         </span>
         <span className="sr-only">{t.about.pets.invite}</span>
-        <span className="text-lg font-semibold text-navy">{name}</span>
+        <span className="name text-lg font-semibold text-navy">{name}</span>
       </button>
       {hearts.map((h) => (
         <svg key={h} aria-hidden viewBox="0 0 7 6" shapeRendering="crispEdges" className="heart" style={{ left: `${SPOTS[h % 5]}%`, width: h % 2 ? 14 : 21 }}>

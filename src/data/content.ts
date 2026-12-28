@@ -120,7 +120,7 @@ const en = {
   about: {
     title: 'About me',
     pets: {
-      title: 'pets',
+      title: 'my pets',
       pet: 'Pet',
       invite: 'Pet',
       polo: 'Polo, a white dog with brown patches and one spotted ear',
@@ -212,7 +212,7 @@ const es: Copy = {
   about: {
     title: 'Sobre mí',
     pets: {
-      title: 'mascotas',
+      title: 'mis mascotas',
       pet: 'Mimar',
       invite: 'Mimar a',
       polo: 'Polo, un perro blanco con manchas marrones y una oreja a lunares',

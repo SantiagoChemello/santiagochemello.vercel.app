@@ -8,8 +8,9 @@ import { CvMenu } from './CvMenu'
 import { Pets } from './Pets'
 import { Window } from './Window'
 
-const Heading = ({ children, className = 'text-navy' }: { children: ReactNode; className?: string }) => (
-  <h2 className={`text-[clamp(44px,5.6vw,80px)] min-[2000px]:text-[100px] leading-[0.98] font-extrabold tracking-[-0.04em] ${className}`}>{children}</h2>
+const SIZE = 'text-[clamp(44px,5.6vw,80px)] min-[2000px]:text-[100px]'
+const Heading = ({ children, className = 'text-navy', size = SIZE }: { children: ReactNode; className?: string; size?: string }) => (
+  <h2 className={`${size} leading-[0.98] font-extrabold tracking-[-0.04em] ${className}`}>{children}</h2>
 )
 
 // On wide screens the right margin leaves room for the mate docked in the corner.
@@ -66,10 +67,10 @@ export function About() {
     <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-18 min-[1001px]:flex-row min-[1001px]:py-28`}>
       <div className="min-w-0 flex-1">
         <div className="mx-auto flex max-w-92 flex-col items-center gap-8 text-center min-[1001px]:mx-0">
-          <Heading>
+          <Heading size="text-[clamp(38px,4.3vw,60px)] min-[2000px]:text-[76px]">
             <span className="block whitespace-nowrap">{t.about.title}</span>
             <span className="my-[0.08em] block text-[0.62em] text-orange">&amp;</span>
-            <span className="block">{t.about.pets.title}</span>
+            <span className="block whitespace-nowrap">{t.about.pets.title}</span>
           </Heading>
           <Pets />
         </div>
