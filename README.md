@@ -10,7 +10,7 @@ npm run dev
 ## Where things are
 
 - `src/data/content.ts`: all the text, in English and Spanish, plus projects and links. A project shows up once it has an `image`.
-- `src/lib/lang.ts`: picks the language from the browser and remembers the visitor's choice. Force one with `?lang=es` or `?lang=en`.
+- `src/lib/lang.ts`: English by default; remembers the visitor's choice. Force one with `?lang=es` or `?lang=en`.
 - `src/data/santi/`: the drawings of Santi at his desk (all year, Halloween and Christmas).
 - `src/lib/season.ts`: the dates for each drawing. Preview one with `?season=halloween`, `?season=christmas` or `?season=normal`.
 - `src/lib/mate.ts`: draws the 3D mate and the thermos in characters.

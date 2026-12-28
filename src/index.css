@@ -32,6 +32,9 @@
   .text-link { text-decoration: underline 2px; text-underline-offset: 6px; }
   .text-link:hover { text-decoration-color: var(--color-orange); }
 
+  .decorated .text-link { text-decoration-color: var(--color-orange); }
+  .cv-menu:not([hidden]) { animation: open .28s var(--ease-soft); }
+
   .job h3 { position: relative; transition: transform .4s var(--ease-soft); }
   .job h3::before { content: ''; position: absolute; left: -26px; top: .32em; width: 13px; height: 13px; background: var(--color-orange); transform: scale(0) rotate(-90deg); transition: transform .4s var(--ease-soft); }
   .job:hover h3 { transform: translateX(26px); }
@@ -65,6 +68,9 @@
 @keyframes fall {
   0%, 45%, 100% { color: var(--color-navy); }
   18% { color: var(--color-orange); }
+}
+@keyframes open {
+  from { opacity: 0; transform: translateY(-6px); }
 }
 @keyframes unroll {
   from { clip-path: inset(0 0 90% 0 round 6px); }

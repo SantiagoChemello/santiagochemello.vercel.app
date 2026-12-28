@@ -4,6 +4,7 @@ import type { Companion, Mood } from '../lib/companion'
 import { MATE_WINDOW_RATIO } from '../lib/mate'
 import { useCopy } from '../lib/lang'
 import { CopyEmail } from './CopyEmail'
+import { CvMenu } from './CvMenu'
 import { Window } from './Window'
 
 const Heading = ({ children, className = 'text-navy' }: { children: ReactNode; className?: string }) => (
@@ -69,7 +70,7 @@ export function About() {
 }
 
 export function Contact({ companion, mood }: { companion: Companion; mood: Mood }) {
-  const { lang, t } = useCopy()
+  const { t } = useCopy()
   const caption = mood === 'pouring' || mood === 'fresh' ? t.contact[mood] : t.contact.offer
   const link = 'text-link decoration-orange! py-2.5'
   return (
@@ -82,7 +83,7 @@ export function Contact({ companion, mood }: { companion: Companion; mood: Mood 
         <div className="flex flex-wrap gap-x-8 gap-y-1.5 pt-3 text-xl font-medium">
           <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className={link}>LinkedIn</a>
           <a href={links.github} target="_blank" rel="noopener noreferrer" className={link}>GitHub</a>
-          <a href={links.cv[lang]} target="_blank" rel="noopener noreferrer" className={link}>{t.contact.cv}</a>
+          <CvMenu label={t.contact.cv} className="decorated py-2.5" />
         </div>
       </div>
       <div className="relative flex w-full max-w-[410px] flex-col gap-4.5">

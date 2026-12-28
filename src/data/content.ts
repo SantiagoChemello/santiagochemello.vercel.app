@@ -64,7 +64,7 @@ const en = {
     intro: 'I build digital experiences and explore the intersection of software and AI.',
     work: 'See my work',
     cv: 'Read my CV',
-    status: { title: 'status', text: 'Open to new opportunities' },
+    status: { title: 'status', text: 'Currently at Mozart' },
     hint: 'Scroll down, the mate comes with you',
   },
   scene: {
@@ -85,13 +85,20 @@ const en = {
     title: 'Experience',
     jobs: [
       {
-        title: 'Junior Software Developer',
+        title: 'AI Engineer',
+        place: 'Mozart, Montevideo',
+        when: 'March 2026 to present',
+        // TODO: say what you build there, in a sentence of your own.
+        detail: 'Mozart builds AI voice agents that take over call center work, from collections to customer support.',
+      },
+      {
+        title: 'Software Developer',
         place: 'Tekh Studios, Montevideo',
         when: 'March 2024 to September 2025',
         detail: 'Built web applications with Ruby on Rails in a Scrum team, brought AI tools into the development workflow and wrote the technical documentation.',
       },
       {
-        title: 'Computer Engineering',
+        title: 'Computer Science',
         place: 'Universidad ORT Uruguay',
         when: '2020 to present',
         detail: 'Third-year student. Coursework in application design, clean code, databases, network programming and agile software engineering.',
@@ -105,11 +112,11 @@ const en = {
   work: { title: 'Selected work', repository: 'View repository' },
   about: {
     title: 'About',
-    text: "I'm Santiago Chemello, a Computer Engineering student at Universidad ORT Uruguay with a year and a half of hands-on experience building software. I care about code quality, continuous learning and working well as a team.",
+    text: "I'm Santiago Chemello, AI Engineer at Mozart and a Computer Science student at Universidad ORT Uruguay, with more than two years of experience building software. I care about code quality, continuous learning and working well as a team.",
   },
   contact: {
     title: "Let's work together",
-    text: "Open to new opportunities. If you think I'd be a good fit for your team, write to me.",
+    text: 'Have a project, an idea or a question in mind? Write to me.',
     copy: 'Copy email address',
     copied: 'Copied to your clipboard',
     failed: "Couldn't copy it, sorry",
@@ -134,7 +141,7 @@ const es: Copy = {
     intro: 'Creo experiencias digitales y exploro el cruce entre el software y la IA.',
     work: 'Ver proyectos',
     cv: 'Leer mi CV',
-    status: { title: 'estado', text: 'Abierto a nuevas oportunidades' },
+    status: { title: 'estado', text: 'Actualmente en Mozart' },
     hint: 'Bajá, que el mate va con vos',
   },
   scene: {
@@ -155,7 +162,14 @@ const es: Copy = {
     title: 'Experiencia',
     jobs: [
       {
-        title: 'Desarrollador de Software Junior',
+        title: 'AI Engineer',
+        place: 'Mozart, Montevideo',
+        when: 'Marzo de 2026 al presente',
+        // TODO: contar qué hacés ahí, en una frase tuya.
+        detail: 'Mozart desarrolla agentes de voz con IA que se ocupan del trabajo de un call center, desde cobranzas hasta atención al cliente.',
+      },
+      {
+        title: 'Desarrollador de Software',
         place: 'Tekh Studios, Montevideo',
         when: 'Marzo de 2024 a septiembre de 2025',
         detail: 'Desarrollé aplicaciones web con Ruby on Rails en un equipo Scrum, sumé herramientas de IA al flujo de trabajo y escribí la documentación técnica.',
@@ -175,11 +189,11 @@ const es: Copy = {
   work: { title: 'Proyectos', repository: 'Ver repositorio' },
   about: {
     title: 'Sobre mí',
-    text: 'Soy Santiago Chemello, estudiante de Licenciatura en Sistemas en la Universidad ORT Uruguay, con un año y medio de experiencia desarrollando software. Me importan la calidad del código, seguir aprendiendo y trabajar bien en equipo.',
+    text: 'Soy Santiago Chemello, AI Engineer en Mozart y estudiante de Licenciatura en Sistemas en la Universidad ORT Uruguay, con más de dos años de experiencia desarrollando software. Me importan la calidad del código, seguir aprendiendo y trabajar bien en equipo.',
   },
   contact: {
     title: 'Trabajemos juntos',
-    text: 'Estoy abierto a nuevas oportunidades. Si creés que puedo sumar a tu equipo, escribime.',
+    text: '¿Tenés un proyecto, una idea o una pregunta? Escribime.',
     copy: 'Copiar el mail',
     copied: 'Copiado al portapapeles',
     failed: 'No se pudo copiar',

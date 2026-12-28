@@ -2,6 +2,7 @@ import { Github, Linkedin } from 'lucide-react'
 import { links } from '../data/content'
 import type { Companion } from '../lib/companion'
 import { useCopy } from '../lib/lang'
+import { CvMenu } from './CvMenu'
 import { SantiScene } from './SantiScene'
 import { Window } from './Window'
 
@@ -12,7 +13,7 @@ const SOCIAL = [
 
 /** Fills the first screen, so the next section only shows after scrolling. */
 export function Hero({ companion }: { companion: Companion }) {
-  const { lang, t } = useCopy()
+  const { t } = useCopy()
   return (
     <section className="relative grid min-[1001px]:min-h-[max(100svh,620px)] min-[1001px]:grid-cols-2">
       <div className="flex min-w-0 flex-col items-start justify-center gap-7 py-16 pr-6 pl-[clamp(20px,5vw,72px)] min-[1001px]:pb-28">
@@ -23,7 +24,7 @@ export function Hero({ companion }: { companion: Companion }) {
         <p className="max-w-[25em] text-xl leading-normal text-pretty">{t.hero.intro}</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-1 text-lg text-navy">
           <a href="#work" className="btn bg-orange px-6.5 py-[15px]">{t.hero.work}</a>
-          <a href={links.cv[lang]} target="_blank" rel="noopener noreferrer" className="text-link py-3 font-medium">{t.hero.cv}</a>
+          <CvMenu label={t.hero.cv} className="py-3" />
           <div className="flex gap-3">
             {SOCIAL.map(({ name, href, Icon }) => (
               <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="btn border-[1.5px] border-navy bg-paper p-[13px]">
