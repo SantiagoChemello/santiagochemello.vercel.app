@@ -33,6 +33,7 @@ class Painter {
   private beat = 1
   private moving: [row: number, col: number][] = []
   private canvas: HTMLCanvasElement
+  private still = document.createElement('canvas')
   private drawing: Drawing
   private season: Season
 
@@ -55,19 +56,32 @@ class Painter {
     glyphs(h, INK[ink]).draw(g, ch.charCodeAt(0), c * w, r * h)
   }
 
+  /** Everything that stays still goes to a canvas of its own, to lay it back under what moves. */
   paint() {
-    const g = this.canvas.getContext('2d')
-    if (!g) return
-    g.clearRect(0, 0, this.canvas.width, this.canvas.height)
-    for (let r = 0; r < SCENE.rows; r++) for (let c = 0; c < SCENE.cols; c++) this.cell(g, r, c)
+    const { width, height } = this.canvas, g = this.canvas.getContext('2d'), s = this.still.getContext('2d')
+    if (!g || !s) return
+    this.still.width = width
+    this.still.height = height
+    const moves = new Set(this.moving.map(([r, c]) => r * SCENE.cols + c))
+    for (let r = 0; r < SCENE.rows; r++) for (let c = 0; c < SCENE.cols; c++) if (!moves.has(r * SCENE.cols + c)) this.cell(s, r, c)
+    g.clearRect(0, 0, width, height)
+    g.drawImage(this.still, 0, 0)
+    for (const [r, c] of this.moving) this.cell(g, r, c)
   }
 
   private repaint() {
     const g = this.canvas.getContext('2d')
     if (!g) return
     const w = this.canvas.width / SCENE.cols, h = this.canvas.height / SCENE.rows
-    for (const [r, c] of this.moving) g.clearRect(Math.round(c * w), Math.round(r * h), Math.round((c + 1) * w) - Math.round(c * w), Math.round((r + 1) * h) - Math.round(r * h))
+    g.save()
+    g.beginPath()
+    // Characters such as @ hang below their cell, so what gets wiped is a little larger than the cell.
+    for (const [r, c] of this.moving) g.rect(Math.floor(c * w) - 1, Math.floor(r * h) - 1, Math.ceil(w) + 3, Math.ceil(h * 1.25) + 2)
+    g.clip()
+    g.clearRect(0, 0, this.canvas.width, this.canvas.height)
+    g.drawImage(this.still, 0, 0)
     for (const [r, c] of this.moving) this.cell(g, r, c)
+    g.restore()
   }
 
   start() {

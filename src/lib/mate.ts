@@ -49,16 +49,15 @@ const DRY = [...'+*xo%X#%'].map((c) => c.charCodeAt(0)) // from shade to light
 const WET = [...':;~:;-'].map((c) => c.charCodeAt(0))
 const TAU = Math.PI * 2
 const TILT = { cos: Math.cos(0.4), sin: Math.sin(0.4) }
-const WATERLINE = 0.76 // height of the wet yerba, where the water goes
-const PEAK = 1.16 // nothing of the pile is higher than this
+const WATERLINE = 0.8 // height of the wet yerba, where the water goes
+const PEAK = 1.06 // nothing of the pile is higher than this
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
 
-/** Height of the yerba. x points where the bombilla leans; the dry pile is behind it, on -z. */
+/** Height of the yerba. The bombilla leans to +x; the dry pile, low and soft, is on the other side. */
 function pile(x: number, z: number) {
-  const back = -0.95 * z - 0.3 * x + 0.03 * Math.sin(x * 11)
-  const dome = Math.max(0, 1 - ((x + 0.1) ** 2 + (z + 0.34) ** 2) / 0.36)
-  return WATERLINE + smooth((back + 0.1) / 0.34) * (0.2 + 0.19 * dome)
+  const dome = Math.max(0, 1 - ((x + 0.38) ** 2 + z * z) / 0.4)
+  return WATERLINE + smooth((0.03 * Math.sin(z * 9) - x) / 0.42) * (0.13 + 0.09 * dome)
 }
 
 // Gourd outline: [height, radius], bottom to top. The last points are the metal rim.
@@ -201,7 +200,7 @@ function drawPile(view: View, turn: number, chars: Uint8Array, layers: Uint8Arra
         else a = m
       }
       if (b < to || !under(b)) break
-      const h = pile(x, z), up = smooth((h - WATERLINE) / 0.1)
+      const h = pile(x, z), up = smooth((h - WATERLINE) / 0.06)
       if (up < 0.5) break // still wet down here
       // Lit from the upper left, like the gourd.
       const sx = (pile(x + 0.03, z) - h) / 0.03, sz = (pile(x, z + 0.03) - h) / 0.03, q = 1 / Math.hypot(sx, sz, 1)
@@ -218,7 +217,7 @@ function drawPile(view: View, turn: number, chars: Uint8Array, layers: Uint8Arra
 function drawThermos(plot: Plot, ease: Ease, pour: number, S: number) {
   const here = ease(0.04, 0.24) - ease(0.76, 0.95), tip = ease(0.2, 0.32) - ease(0.7, 0.8)
   // Mouth of the thermos, and the direction from the mouth back to its base.
-  const mx = -0.22 - (1 - here) * 2.4, my = 1.72 + (1 - here) * 1.1 + (1 - tip) * 0.32
+  const mx = -0.14 - (1 - here) * 2.4, my = 1.72 + (1 - here) * 1.1 + (1 - tip) * 0.32
   const turn = 3.5 + (2.42 - 3.5) * tip
   const ax = Math.cos(turn), ay = Math.sin(turn)
   const px = ay, py = -ax
@@ -242,7 +241,7 @@ function drawThermos(plot: Plot, ease: Ease, pour: number, S: number) {
     }
   }
   // Water: starts at the mouth, falls to the yerba, then the tail falls away.
-  const land = 0.74, k = Math.floor(performance.now() / 45)
+  const land = 0.69, k = Math.floor(performance.now() / 45)
   const head = my - (my - land) * ease(0.3, 0.38), tail = my - (my - land) * ease(0.68, 0.75)
   if (pour > 0.3 && pour < 0.75) {
     for (let y = tail; y >= head; y -= 0.4 / S) {

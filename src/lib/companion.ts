@@ -22,6 +22,7 @@ const WIDE = 1000 // below this width the mate only shows at both ends of the pa
 const DOCK = { width: 176, pouring: 340, margin: 22 }
 const POUR_MS = 4400
 const PAPER = '#F3F0E8', ORANGE = '#FF7629', WATER = '#A9D3EE'
+const POURING = -0.95 // how the mate is turned while water is poured
 const FRESH = [163, 194, 94], WASHED = [196, 199, 128], WET = '#8FA050'
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
@@ -333,8 +334,8 @@ export class Companion {
     const spin = (this.rolled ?? 0) + this.extra
     let turn = this.angle - spin
     if (pour > 0) {
-      // Bring the straw round to the right, clear of the water, and carry on from there.
-      this.pourTurn ??= { from: turn, to: Math.round(turn / (Math.PI * 2)) * Math.PI * 2 }
+      // Bring the wet side to the front, so the water never falls on the dry pile.
+      this.pourTurn ??= { from: turn, to: Math.round((turn - POURING) / (Math.PI * 2)) * Math.PI * 2 + POURING }
       const t = clamp(pour / 0.2)
       turn = this.pourTurn.from + (this.pourTurn.to - this.pourTurn.from) * t * t * (3 - 2 * t)
     } else if (this.pourTurn) {
