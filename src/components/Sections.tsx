@@ -5,6 +5,7 @@ import { MATE_WINDOW_RATIO } from '../lib/mate'
 import { useCopy } from '../lib/lang'
 import { CopyEmail } from './CopyEmail'
 import { CvMenu } from './CvMenu'
+import { Pets } from './Pets'
 import { Window } from './Window'
 
 const Heading = ({ children, className = 'text-navy' }: { children: ReactNode; className?: string }) => (
@@ -12,7 +13,7 @@ const Heading = ({ children, className = 'text-navy' }: { children: ReactNode; c
 )
 
 // On wide screens the right margin leaves room for the mate docked in the corner.
-const ASIDE = 'gutter min-[1001px]:pr-[max(226px,var(--gutter))]! min-[2000px]:pr-[max(280px,var(--gutter))]!'
+const ASIDE = 'gutter min-[1001px]:pr-[max(248px,var(--gutter))]! min-[2000px]:pr-[max(280px,var(--gutter))]!'
 
 export function Experience() {
   const { t } = useCopy()
@@ -63,10 +64,13 @@ export function About() {
   const { t } = useCopy()
   return (
     <section id="about" className={`${ASIDE} flex flex-col gap-x-16 gap-y-8 py-18 min-[1001px]:flex-row min-[1001px]:py-28`}>
-      <div className="flex-1"><Heading>{t.about.title}</Heading></div>
-      <div className="flex flex-[1.7] flex-col gap-6 text-[clamp(22px,2vw,1.75rem)] leading-[1.42] text-pretty">
-        <p className="max-w-[27em]">{t.about.text}</p>
-        <p className="max-w-[27em]">{t.about.personal}</p>
+      <div className="flex min-w-0 flex-1 flex-col gap-8">
+        <Heading>{t.about.title}</Heading>
+        <Pets />
+      </div>
+      <div className="flex flex-[1.35] flex-col gap-5 text-xl leading-[1.55] text-pretty">
+        <p className="max-w-[32em]">{t.about.text}</p>
+        <p className="max-w-[32em]">{t.about.personal}</p>
       </div>
     </section>
   )

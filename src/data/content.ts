@@ -118,7 +118,13 @@ const en = {
   },
   work: { title: 'Selected work', repository: 'View repository' },
   about: {
-    title: 'About',
+    title: 'About me',
+    pets: {
+      title: 'My pets',
+      polo: 'Polo, a white dog with brown patches and one spotted ear',
+      leo: 'Leo, a brown dog with a dark muzzle, a serious look and a red collar',
+      lana: 'Lana, a black brindle dog with her tongue out and an orange collar',
+    },
     text: "I'm Santiago Chemello, AI Engineer at Mozart and a Computer Science student at Universidad ORT Uruguay, with more than two years of experience building software. I care about code quality, continuous learning and working well as a team.",
     personal: 'Away from work I enjoy video games, listening to music and playing football, like any good Uruguayan.',
   },
@@ -203,6 +209,12 @@ const es: Copy = {
   work: { title: 'Proyectos', repository: 'Ver repositorio' },
   about: {
     title: 'Sobre mí',
+    pets: {
+      title: 'Mis mascotas',
+      polo: 'Polo, un perro blanco con manchas marrones y una oreja a lunares',
+      leo: 'Leo, un perro marrón de hocico oscuro, mirada seria y collar rojo',
+      lana: 'Lana, una perra negra atigrada con la lengua afuera y collar naranja',
+    },
     text: 'Soy Santiago Chemello, AI Engineer en Mozart y estudiante de Licenciatura en Sistemas en la Universidad ORT Uruguay, con más de dos años de experiencia desarrollando software. Me importan la calidad del código, seguir aprendiendo y trabajar bien en equipo.',
     personal: 'Fuera del trabajo disfruto los videojuegos, escuchar música y jugar al fútbol, como cualquier uruguayo.',
   },
